@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>물감과수원</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,10 +28,21 @@
   <aside class="panel r" id="panelR"></aside>
 </div>
 <div id="scrim"></div>
+<!-- 결과 시트. 점수와 그림은 sheet.js가 resultBody에 채운다.
+     아래 prompt: 링크의 문장은 이 파일에 적힌 그대로 둔다. script로 만들거나 바꾸지 않는다. 판의 기록은 localStorage의 wm:last에 있다. -->
+<section class="sheet" id="result" role="dialog" aria-modal="true" aria-label="결과" tabindex="-1">
+  <div id="resultBody"></div>
+  <div class="two"><a class="link" id="ask" href="prompt:물감과수원 미니앱에서 방금 끝난 판 기록을 읽고, 과일 합치기 점수를 더 올릴 전략 세 가지를 쉬운 말로 알려 줘.">피클에게 전략 묻기</a><button class="link" data-do="home">처음으로</button></div>
+  <small id="askNote">피클이 이번 판 기록을 읽고 답해요. 피클 앱에서 열었을 때만 돼요.</small>
+</section>
 <div id="toast" role="status"></div>
-<script src="core.js"></script>
+<script src="fruits.js"></script>
+<script src="physics.js"></script>
+<script src="store.js"></script>
 <script src="art.js"></script>
-<script src="app.js"></script>
+<script src="screen.js"></script>
+<script src="draw.js"></script>
+<script src="sheet.js"></script>
 <script src="web-bridge.js"></script>
 </body>
 </html>
