@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1F4FBF">
+<meta name="description" content="끌어서 합이 10이면 지워지는 1분 숫자 퍼즐, 다 지우면 숨은 그림">
+<title>열딱지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span>열</span><span>딱</span><span>지</span></h1>
+  <nav aria-label="메뉴">
+    <button type="button" id="btn-sound" class="icon" aria-label="소리" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <button type="button" id="btn-log" class="icon" aria-label="기록">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+    </button>
+    <button type="button" id="btn-set" class="icon" aria-label="설정">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section id="play" aria-label="숫자판">
+    <div class="hud">
+      <div class="modes" role="group" aria-label="판 고르기">
+        <button type="button" id="mode-day" aria-pressed="true">오늘의 판</button>
+        <button type="button" id="mode-free" aria-pressed="false">자유 판</button>
+        <p id="combo" hidden><span id="combo-text"></span><i id="combo-bar"></i></p>
+      </div>
+      <p class="score"><span><b id="score">0</b>점</span><small><span id="gone">0</span> / 108칸</small></p>
+      <p class="clock"><b id="clock">60</b>초</p>
+      <div class="timebar"><i id="timebar"></i></div>
+    </div>
+    <div class="field">
+      <div id="board" role="application" tabindex="0" aria-label="숫자판. 화살표 키로 움직이고, 스페이스 키로 네모를 시작하고 끝내요.">
+        <div id="cells"></div>
+        <div id="guide" hidden></div>
+        <div id="sel" hidden></div>
+        <canvas id="fx" aria-hidden="true"></canvas>
+        <p id="ending" role="status" hidden></p>
+        <button type="button" id="cover" hidden><b>잠깐 멈춤</b><span>누르면 이어서 해요</span></button>
+        <output id="sum" hidden></output>
+      </div>
+      <p id="tip"></p>
+      <p id="lost" class="lost" hidden>이 기기에서는 기록이 저장되지 않아요.</p>
+      <div class="pairs" aria-hidden="true">
+        <span><i class="tile" data-n="1" data-tint="1"></i><i class="tile" data-n="9" data-tint="1"></i></span>
+        <span><i class="tile" data-n="2" data-tint="2"></i><i class="tile" data-n="8" data-tint="2"></i></span>
+        <span><i class="tile" data-n="3" data-tint="3"></i><i class="tile" data-n="7" data-tint="3"></i></span>
+        <span><i class="tile" data-n="4" data-tint="4"></i><i class="tile" data-n="6" data-tint="4"></i></span>
+        <span><i class="tile" data-n="5" data-tint="5"></i><i class="tile" data-n="5" data-tint="5"></i></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="over" aria-labelledby="over-line" hidden>
+    <p id="over-mode"></p>
+    <p class="over-score"><b id="over-score"></b>점<em id="over-new" class="stamp" hidden>새 기록</em></p>
+    <h2 id="over-line"></h2>
+    <div class="over-body">
+      <div class="over-art"><canvas id="over-mini" aria-hidden="true"></canvas><em id="over-stamp" class="stamp" hidden>올클리어</em></div>
+      <dl>
+        <div><dt>지운 칸</dt><dd id="over-gone"></dd></div>
+        <div><dt>최고 기록</dt><dd id="over-best"></dd></div>
+        <div><dt>최대 콤보</dt><dd id="over-combo"></dd></div>
+      </dl>
+    </div>
+    <div class="over-buttons">
+      <button type="button" id="again" class="button main">다시 하기</button>
+      <button type="button" id="same" class="button">같은 판 다시</button>
+      <button type="button" id="make-card" class="button">결과 카드 만들기</button>
+      <a id="ask-brag" class="button wide" href="prompt:열딱지 미니앱에 저장된 방금 결과를 읽고 친구에게 보낼 짧은 자랑 글을 써 줘. 보내지는 말고 여기에 보여 줘.">피클에게 자랑 글 부탁하기</a>
+    </div>
+    <p class="note">자랑 글 단추는 피클 앱 안에서 열려요.</p>
+  </section>
+</main>
+
+<dialog id="dlg-log" aria-labelledby="log-title">
+  <div class="dlg-top"><h2 id="log-title">기록</h2><button type="button" class="close" data-close="dlg-log" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <dl class="bests"><div><dt>오늘의 판 최고</dt><dd id="log-day"></dd></div><div><dt>자유 판 최고</dt><dd id="log-free"></dd></div></dl>
+  <p id="log-count"></p>
+  <p id="log-lost" class="lost" hidden>이 기기에서는 기록이 저장되지 않아요.</p>
+  <ul id="log-list"></ul>
+  <div id="log-empty"><p>오늘의 판을 하면 날마다 한 장씩 쌓여요.</p><button type="button" id="log-go" class="button main">오늘의 판 하기</button></div>
+</dialog>
+
+<dialog id="dlg-card" aria-labelledby="card-title">
+  <div class="dlg-top"><h2 id="card-title">결과 카드</h2><button type="button" class="close" data-close="dlg-card" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <img id="card-img" width="1080" height="1350" alt="">
+  <a id="card-save" class="button main" download="ten-puzzle.png">그림 저장하기</a>
+  <button type="button" id="card-share" class="button" hidden>공유하기</button>
+  <p class="note">저장이 안 되면 그림을 길게 눌러 저장해 주세요.</p>
+</dialog>
+
+<dialog id="dlg-set" aria-labelledby="set-title">
+  <div class="dlg-top"><h2 id="set-title">설정</h2><button type="button" class="close" data-close="dlg-set" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button type="button" id="set-sound" class="switch" role="switch" aria-checked="true"><span>소리</span><i></i></button>
+  <button type="button" id="set-shake" class="switch" role="switch" aria-checked="true"><span>지울 때 흔들림</span><i></i></button>
+  <div class="looks" role="group" aria-label="화면 색"><span>화면 색</span><button type="button" data-look="자동">자동</button><button type="button" data-look="밝게">밝게</button><button type="button" data-look="어둡게">어둡게</button></div>
+  <a id="ask-remind" class="button" href="prompt:매일 저녁 8시에 열딱지 오늘의 판이 열려 있다고 알려 주는 예약한 작업을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 하기</a>
+  <p class="note">알림은 피클의 예약한 작업이 보내요. 보낼 때마다 피클 사용량을 쓰고, 한도에 닿은 날은 건너뛸 수 있어요.</p>
+  <button type="button" id="set-wipe" class="button quiet">기록 지우기</button>
+</dialog>
+
+<dialog id="dlg-ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
+  <div class="pair"><button type="button" class="button" data-close="dlg-ask">그대로 두기</button><button type="button" id="ask-yes" class="button main"></button></div>
+</dialog>
+
+<script src="board.js"></script>
+<script src="art.js"></script>
+<script src="save.js"></script>
+<script src="sound.js"></script>
+<script src="fx.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
