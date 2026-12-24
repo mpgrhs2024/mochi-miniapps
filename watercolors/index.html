@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>물감과수원</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-state="title">
+  <aside class="panel l" id="panelL"></aside>
+  <header id="hud">
+    <div id="score"><b class="num" id="pts">0</b><span id="best">최고 0</span></div>
+    <div class="tool" id="next" role="img" aria-label="다음 과일"><span class="ic"><canvas></canvas></span><em>다음</em></div>
+    <button class="tool" id="swap" aria-label="바꾸기"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg><i id="swapN">2</i></span><em>바꾸기</em></button>
+    <button class="tool" id="tilt" aria-label="종이 기울이기"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 16.5 19 9.5M6 8.5A8 8 0 0 1 12.5 4M18 17a8 8 0 0 1-6 3M12.5 4 9.6 3M12.5 4l-1.4 2.7M12 20l2.8 1.1M12 20l1.5-2.6"/></svg><i id="tiltN">1</i></span><em>기울이기</em></button>
+    <button class="tool" id="pause" aria-label="일시정지"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></span><em>일시정지</em></button>
+  </header>
+  <main id="stage"><canvas id="board" role="img" aria-label="과일 상자"></canvas>
+    <section id="title"><h1><span>물감과수원</span></h1><p>두 알이 만나면 한 알이 돼요</p>
+      <div class="seg" role="group" aria-label="모드"><button data-mode="classic" aria-pressed="true">클래식<small id="tipC"></small></button><button data-mode="daily" aria-pressed="false">오늘의 과일<small id="tipD"></small></button></div>
+      <button class="main" id="go">시작</button>
+      <div class="row"><button class="sub" data-do="sheet" data-to="dex">도감</button><button class="sub" data-do="sheet" data-to="settings">설정</button></div>
+    </section>
+  </main>
+  <canvas id="pans" aria-hidden="true"></canvas>
+  <aside class="panel r" id="panelR"></aside>
+</div>
+<div id="scrim"></div>
+<div id="toast" role="status"></div>
+<script src="core.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
