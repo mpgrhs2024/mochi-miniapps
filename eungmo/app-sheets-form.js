@@ -158,21 +158,17 @@ function saveAddForm(dupDismiss) {
   if (sh.mode === 'edit') {
     const item = findActive(sh.id);
     if (!item) { closeSheet(); return; }
-    const before = EungmoCards.numbers().total; // 저장하기 전 누적 건수 (도장 판정용)
     const snap = mergeSnaps(snapshot(['ev:e:' + item.id]), snapshot(['ev:set:ui']));
     const e = Object.assign({}, item.e, { title: d.title, channel: d.channel, type: d.type, days, closeOn, announceOn, link, label, memo, winners, by: (item.e.by === 'assistant' ? 'assistant' : 'user'), at: now });
     lsSet('ev:e:' + item.id, e);
     updateLastChannel(d.channel);
     closeSheet(); reload(); render();
     showToast('기록을 고쳤어요', makeUndo(snap));
-    EungmoCards.openTier(before); // 50, 100, 500, 1,000건을 넘긴 순간에만 창이 열린다
     return;
   }
 
   // new / copy
   const priorReal = S.realCount;
-  const wasSampleScreen = priorReal === 0 && !S.meta.sampleOff; // 예시 화면에서는 도장 창을 부르지 않는다
-  const before = EungmoCards.numbers().total; // 저장하기 전 누적 건수 (도장 판정용)
   const id = freshId();
   const snap = mergeSnaps(snapshot(pickKeys(id)), snapshot(['ev:set:ui']));
   const e = { title: d.title, channel: d.channel, type: d.type, days, closeOn, announceOn, link, label, memo, winners, by: 'user', at: now };
@@ -188,7 +184,6 @@ function saveAddForm(dupDismiss) {
   closeSheet(); reload(); render();
   showToast('기록을 저장했어요', makeUndo(snap));
   maybeGoalSheet(priorReal);
-  if (!wasSampleScreen) EungmoCards.openTier(before); // 50, 100, 500, 1,000건을 넘긴 순간에만 창이 열린다
 }
 
 function dupJoinToday() {
@@ -519,7 +514,7 @@ function winSave() {
     // 확정 시트 닫기 (그 위에 다른 시트가 없도록)
     if (ui.sheets.length && ui.sheets[ui.sheets.length - 1] === sh) ui.sheets.pop();
     reload(); render();
-    showToast('당첨으로 적었어요', makeUndo(b.snap), { label: '당첨 영수증 만들기', fn: function () { EungmoCards.openWin(b.id); } });
+    showToast('당첨으로 적었어요', makeUndo(b.snap));
   };
   if (reduceMotion()) commit(); else setTimeout(commit, 280);
 }

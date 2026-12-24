@@ -475,15 +475,12 @@ function doWinStep(item, step) {
 function addTodayParticipation(item) {
   if (!item) return;
   const t = day();
-  const before = EungmoCards.numbers().total; // 응모를 저장하기 전 누적 건수 (도장 판정용)
-  const wasSample = !!item.isSample;
   const b = beginMutate(item);
   if (b.e.days.includes(t)) { showToast('오늘 참여가 이미 적혀 있어요', null); return; }
   const e = Object.assign({}, b.e, { days: [...b.e.days, t].sort(), at: nowMinutes(), by: 'user' });
   lsSet('ev:e:' + b.id, e);
   reload(); render();
   showToast('오늘 응모로 적었어요', makeUndo(b.snap));
-  if (!wasSample) EungmoCards.openTier(before); // 50, 100, 500, 1,000건을 넘긴 순간에만 창이 열린다
 }
 
 function checkYes(id) {

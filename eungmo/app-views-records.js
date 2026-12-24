@@ -220,7 +220,7 @@ function winCardHTML(w, t) {
     h += '<span class="w-due">' + (x.u && x.u.receivedOn ? '받은 날 ' + esc(fmtDate(x.u.receivedOn)) : '진행 완료') + '</span><span class="badge-end">완료</span>';
   }
   h += '</div>';
-  if (!x.isSample) h += '<button type="button" class="btn sm ghost block w-receipt" data-act="winReceipt" data-id="' + esc(x.id) + '">당첨 영수증 만들기</button>';
+  h += window.EungmoCards?.winSlot(x.id, 'btn sm ghost block w-receipt') ?? '';
   h += '</article>';
   return h;
 }
@@ -292,26 +292,15 @@ function filterChipHTML(f, name) {
     '<span>' + esc(name + ' · ' + disp) + '</span>' +
     '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></button>';
 }
-/* ---------- 연말 결산표 버튼 ---------- */
-const YEAR_SAMPLE = { entered: 124, total: 124, decided: 86, wins: 4, amount: 48000 };
-function isSampleScreen() { return S.realCount === 0 && !S.meta.sampleOff; }
-function yearButtonHTML() {
-  const entered = S.active.filter(x => x.e.days && x.e.days.length > 0).length;
-  if (!entered) return '';
-  return '<div class="yearbar"><button type="button" class="btn primary block" data-act="yearCard">' +
-    esc(EungmoCards.yearButton()) + '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button></div>';
-}
 function recordsHTML() {
   const isStats = ui.recordView === 'stats';
-  const inYearWindow = ShareCard.cardYear(day()) != null; // 12월 20일부터 1월 10일까지만 맨 위에 둔다
-  const ybtn = yearButtonHTML();
-  let h = (inYearWindow ? ybtn : '') +
+  let h = (window.EungmoCards?.yearSlot('top', 'btn primary block') ?? '') +
     '<div class="rec-top">' +
     '<div class="seg seg-full" role="tablist" aria-label="기록 보기 방식">' +
       '<button type="button" class="' + (!isStats ? 'on' : '') + '" role="tab" aria-selected="' + (!isStats) + '" data-act="recView" data-v="list">목록</button>' +
       '<button type="button" class="' + (isStats ? 'on' : '') + '" role="tab" aria-selected="' + (isStats) + '" data-act="recView" data-v="stats">통계</button>' +
     '</div>';
-  if (isStats) { h += '</div>'; return h + recordsStatsHTML() + (inYearWindow ? '' : ybtn); }
+  if (isStats) { h += '</div>'; return h + recordsStatsHTML() + (window.EungmoCards?.yearSlot('bottom', 'btn primary block') ?? ''); }
   h += '<div class="search">' +
       '<svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>' +
       '<input id="searchInput" type="search" value="' + esc(ui.search) + '" placeholder="이벤트 이름, 경품, 메모 검색" aria-label="기록 검색" autocomplete="off" enterkeyhint="search">' +
@@ -326,7 +315,7 @@ function recordsHTML() {
         '<button type="button" class="sortbtn' + (ui.sort === v ? ' on' : '') + '" data-act="sort" data-v="' + v + '" aria-pressed="' + (ui.sort === v) + '">' + l + '</button>'
       ).join('') +
     '</div>' +
-  '</div><div id="recList">' + recListHTML() + '</div>' + (inYearWindow ? '' : ybtn);
+  '</div><div id="recList">' + recListHTML() + '</div>' + (window.EungmoCards?.yearSlot('bottom', 'btn primary block') ?? '');
   return h;
 }
 

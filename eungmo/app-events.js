@@ -251,13 +251,6 @@ function onClick(ev) {
     case 'copyAsk':
       copyText(askSentence(el.dataset.kind || 'find'), '복사했어요');
       break;
-    case 'yearCard':
-      if (isSampleScreen()) EungmoCards.openYear(YEAR_SAMPLE);
-      else EungmoCards.openYear();
-      break;
-    case 'winReceipt':
-      EungmoCards.openWin(el.dataset.id);
-      break;
     case 'toastAction': {
       const a = toastState.act;
       hideToast();
