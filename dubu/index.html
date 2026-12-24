@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F0DE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16211B" media="(prefers-color-scheme: dark)">
+<title>두부 살려</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<!--
+피클이 읽을 안내
+
+이 앱은 두부 한 모를 냉장고까지 데려가는 점프 게임이다. 서버가 없고 바깥에 아무것도 요청하지 않는다.
+기록은 localStorage에 있고 이름은 모두 dubu:로 시작한다.
+
+  dubu:now             방금 결과. 사용자가 피클 단추를 누르면 이것부터 읽는다.
+                       방, 눌린 횟수, 비밀 재료, 막힌 방이 한글 이름으로 들어 있다.
+                       깨는 법은 힌트 단추를 눌렀을 때만 들어 있다. 답을 그대로 말하지 말고 힌트만 준다.
+  dubu:room:1 ~ 12     방마다의 기록. 처음(처음 깰 때까지 눌린 횟수), 최소(가장 적게 눌린 횟수), 깸, 지나감, 도장
+  dubu:day:날짜         그날 오늘의 방. 방, 눌린 횟수, 깸
+  dubu:made, dubu:got  보낸 비밀 재료와 받은 비밀 재료. 최근 20개
+  dubu:set             설정과 고른 두부 모습
+
+아래 prompt: 링크의 문장은 이 파일에 적힌 그대로 둔다. 스크립트로 만들거나 바꾸지 않는다.
+비밀 재료는 방과 함정과 자리를 낱말 셋으로 바꾼 것이다. gift.js의 낱말 순서를 바꾸면 이미 보낸 암호가 다른 방이 된다.
+이 앱은 알림을 보내지 못한다. 매일 알려 달라는 부탁은 예약한 작업으로 만든다.
+-->
+</head>
+<body>
+<main id="app" data-view="play">
+  <h1 class="hide">두부 살려</h1>
+  <nav class="strip" aria-label="두부 살려">
+    <button type="button" id="openList">방 목록</button>
+    <button type="button" id="openDay">오늘의 방</button>
+    <button type="button" id="openGift">친구 함정</button>
+    <button type="button" id="openSet">설정</button>
+  </nav>
+  <header class="lot"><h2 id="title">1번 방</h2><p id="count">0번 눌림</p></header>
+  <div class="room"><canvas id="room" role="img" aria-label="두부가 있는 방"></canvas></div>
+  <p class="why" id="why" role="status"></p>
+
+  <div class="pads" id="pads">
+    <div class="walk" id="walk"><span class="key" id="keyL"><i class="tri left"></i></span><span class="key" id="keyR"><i class="tri right"></i></span></div>
+    <div class="jump" id="jump"><span class="key" id="keyJ">점프</span></div>
+  </div>
+  <div class="help" id="help">
+    <a class="link" id="askHint" href="prompt:두부 살려 미니앱에서 내가 막힌 방과 깨는 법을 읽고, 답은 말하지 말고 힌트만 하나 알려 줘. 더 달라고 하면 하나씩 더 알려 줘." hidden>피클에게 힌트 하나만 받기</a>
+    <button type="button" class="link" id="skip" hidden>모른 척 지나가기</button>
+  </div>
+
+  <section class="done" id="done" aria-label="방 결과">
+    <button type="button" class="big" id="next">다음 방</button>
+    <div class="pair"><button type="button" id="plant">함정 심기</button><button type="button" id="makeCard">카드 만들기</button></div>
+    <a class="link" id="askBrag" href="prompt:두부 살려 미니앱의 방금 기록을 읽고 친구에게 보낼 짧은 글을 써 줘. 함정이 무엇인지는 말하지 마. 보내지는 말고 여기에 보여 줘.">피클에게 자랑 글 부탁하기</a>
+    <div id="dayMore" hidden>
+      <a class="link" id="askDay" href="prompt:매일 저녁 8시에 두부 살려 오늘의 방을 할 시간이라고 알려 주는 예약을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 하기</a>
+      <p class="small">알림은 피클의 예약한 작업이 보내요. 보낼 때마다 사용량을 쓰고, 한도에 닿으면 그날은 건너뛸 수 있어요.</p>
+    </div>
+    <div id="replyMore" hidden><label for="reply">친구에게 보낼 답장</label><textarea id="reply" rows="3" readonly></textarea></div>
+  </section>
+
+  <section class="bury" id="bury" aria-label="함정 심기">
+    <div class="kinds" id="kinds" role="radiogroup" aria-label="심을 함정"></div>
+    <p class="small" id="kindTell"></p>
+    <div class="where"><button type="button" id="cellL" aria-label="왼쪽 칸으로"><i class="tri left"></i></button><span id="cellName"></span><button type="button" id="cellR" aria-label="오른쪽 칸으로"><i class="tri right"></i></button></div>
+    <button type="button" class="big" id="tryIt">내가 먼저 깨 보기</button>
+    <button type="button" class="link" id="buryStop">그만두기</button>
+  </section>
+  <footer class="margin" aria-hidden="true"><i></i><i></i><i></i><i></i></footer>
+</main>
+
+<dialog id="list" aria-labelledby="listTitle">
+  <div class="top"><h2 id="listTitle">방 목록</h2><button type="button" data-close>닫기</button></div>
+  <div class="cupboard" id="doors"></div>
+  <p class="small" id="listSum"></p>
+</dialog>
+
+<dialog id="gift" aria-labelledby="giftTitle">
+  <div class="top"><h2 id="giftTitle">친구 함정</h2><button type="button" data-close>닫기</button></div>
+  <label for="paste">친구에게 받은 글을 통째로 붙여 넣으세요</label>
+  <textarea id="paste" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <p class="bad" id="giftBad" role="alert"></p>
+  <button type="button" class="big" id="giftOpen">함정 열기</button>
+  <h3>재료를 직접 골라도 돼요</h3>
+  <div class="picked" id="picked"></div>
+  <div class="foods" id="foods"></div>
+  <div id="gotBox" hidden><h3>받은 함정</h3><ul id="gotRows"></ul></div>
+</dialog>
+
+<dialog id="card" aria-labelledby="cardTitle">
+  <div class="top"><h2 id="cardTitle">카드</h2><button type="button" data-close>닫기</button></div>
+  <img id="cardImg" alt="">
+  <a class="big" id="cardSave" download="dubu.png">그림 저장하기</a>
+  <p class="small">저장되지 않으면 그림을 길게 눌러 저장하세요.</p>
+  <label for="cardText">함께 보낼 글</label>
+  <textarea id="cardText" rows="5" readonly></textarea>
+  <a class="link" id="askDare" href="prompt:두부 살려 미니앱에서 방금 만든 비밀 재료 세 가지를 읽고, 친구에게 보낼 도전장을 짧고 웃기게 써 줘. 보내지는 말고 여기에 보여 줘." hidden>피클에게 도전장 부탁하기</a>
+</dialog>
+
+<dialog id="set" aria-labelledby="setTitle">
+  <div class="top"><h2 id="setTitle">설정</h2><button type="button" data-close>닫기</button></div>
+  <label class="row"><span>천천히<small>두부와 함정이 함께 느려져요</small></span><input type="checkbox" id="setSlow"></label>
+  <label class="row"><span>왼손잡이<small>점프와 걷기 단추의 자리를 바꿔요</small></span><input type="checkbox" id="setLeft"></label>
+  <label class="row"><span>움직임 줄이기<small>흔들림과 꽃가루를 없애요</small></span><input type="checkbox" id="setCalm"></label>
+  <h3>두부 고르기</h3>
+  <div class="skins" id="skins"></div>
+  <p class="small" id="skinTell"></p>
+  <h3>알림</h3>
+  <a class="link" href="prompt:매일 저녁 8시에 두부 살려 오늘의 방을 할 시간이라고 알려 주는 예약을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 하기</a>
+  <p class="small">알림은 피클의 예약한 작업이 보내요. 보낼 때마다 사용량을 쓰고, 한도에 닿으면 그날은 건너뛸 수 있어요. 피클 단추는 피클 앱 안에서만 열려요.</p>
+  <h3>기록</h3>
+  <button type="button" class="link" id="wipe">기록 지우기</button>
+  <p class="small">기록은 이 기기의 이 앱 안에만 있어요.</p>
+</dialog>
+
+<script src="move.js"></script>
+<script src="traps.js"></script>
+<script src="world.js"></script>
+<script src="rooms.js"></script>
+<script src="gift.js"></script>
+<script src="ink.js"></script>
+<script src="cast.js"></script>
+<script src="stage.js"></script>
+<script src="store.js"></script>
+<script src="play.js"></script>
+<script src="card.js"></script>
+<script src="screen.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
