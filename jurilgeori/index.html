@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>줄일거리</title>
+<meta name="description" content="쓰는 구독만 누르면 1년 합계가 나오고, 먼저 끊을 순서와 해지 부탁까지 이어지는 앱">
+<link rel="stylesheet" href="style.css">
+<!--
+저장값 설명. 모두 localStorage에 있고, 이용자가 누르거나 적은 것만 들어간다.
+  juril:list    쓰는 것 목록      [{"이름", "요금제", "금액", "주기": "월" 또는 "년", "결제월", "결제일", "쓴 때", "고른 날", "부탁한 날", "미룬 날"}]
+  juril:ask     방금 고른 부탁    {"할 일", "이름", "요금제", "요금", "1년 금액", "다음 결제일", "알아둘 것", "부탁"}
+  juril:alarm   결제 알림 목록    {"알림": [{"이름", "요금", "결제일", "알릴 날"}], "부탁"}
+  juril:done    되찾은 기록       [{"이름", "결과": "해지" 또는 "낮춤", "전 금액", "새 금액", "주기", "끝낸 날", "다시 쓴 날"}]
+"부탁" 값은 화면의 '피클에게 갈 부탁'에 보이는 글과 같다.
+고칠 때: 링크 다섯 개의 문장은 이 파일에만 적고 스크립트로 바꾸지 않는다. 120자를 넘으면 등록할 때 지워지므로 115자 이하로 쓴다.
+-->
+</head>
+<body>
+<div class="slim" id="slim" hidden>
+  <p aria-hidden="true">1년에 <b id="slimSum"></b></p>
+  <button type="button" data-go="right" id="slimGo">끊을 순서 보기</button>
+</div>
+
+<main class="bill">
+  <div class="left">
+    <header class="band">
+      <h1>줄일거리</h1>
+      <p id="month"></p>
+    </header>
+
+    <section class="asked" id="asked" aria-live="polite" hidden>
+      <p id="askedText"></p>
+      <div>
+        <button type="button" class="btn" id="askedYes">해지됐어요</button>
+        <button type="button" class="btn line" id="askedNot">아직이에요</button>
+        <button type="button" class="btn line" id="askedNo">안 하기로 했어요</button>
+      </div>
+    </section>
+
+    <section class="sum" aria-labelledby="sumTitle">
+      <h2 id="sumTitle">1년에 나가는 돈</h2>
+      <p class="meter" id="meter" aria-hidden="true"></p>
+      <p class="sr" id="sumText" aria-live="polite"></p>
+      <dl class="tri">
+        <div><dt>한 달</dt><dd id="sumMonth"></dd></div>
+        <div><dt>하루</dt><dd id="sumDay"></dd></div>
+        <div><dt>쓰는 것</dt><dd id="sumCount"></dd></div>
+      </dl>
+      <div class="swap">
+        <p id="sumHint">누를 때마다 이 숫자가 올라가요.</p>
+        <div class="two" id="sumGo" hidden>
+          <button type="button" class="btn" data-go="right" id="goOrder">끊을 순서 보기</button>
+          <button type="button" class="btn line" id="openCard">공유 카드</button>
+        </div>
+      </div>
+      <button type="button" class="text" data-go="doneSec" id="doneLine" hidden></button>
+      <p class="warn" id="noSave" hidden>이 화면에서는 저장이 안 돼요. 앱을 닫으면 사라지고, 피클도 목록을 읽지 못해요.</p>
+    </section>
+
+    <section class="pickbox" aria-labelledby="pickTitle">
+      <div class="bar">
+        <h2 id="pickTitle">쓰는 것만 누르세요</h2>
+        <button type="button" class="text" id="fold" aria-expanded="true" aria-controls="pickBody" hidden></button>
+      </div>
+      <div id="pickBody">
+        <div class="grid" id="grid"></div>
+        <button type="button" class="btn line wide" id="addOwn">목록에 없는 것 넣기</button>
+        <p class="hint" id="priceHint"></p>
+        <div class="find">
+          <p>잊고 있던 결제가 있을 수 있어요. 피클에 메일을 연결했다면 영수증에서 목록에 없는 것을 찾아 줘요.</p>
+          <a class="ask thin" id="askFind" href="prompt:줄일거리 미니앱의 목록을 읽고, 내 메일의 결제 영수증에서 목록에 없는 정기 결제를 찾아 이름, 금액, 결제일을 표로 보여 줘. 해지는 하지 마.">피클에게 빠진 결제 찾기 부탁하기</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="right none" id="right">
+    <p id="empty">왼쪽에서 쓰는 것을 누르면 먼저 끊을 순서와 결제일이 여기에 나와요.</p>
+    <section aria-labelledby="orderTitle">
+      <h2 id="orderTitle">먼저 끊을 순서</h2>
+      <div class="use" id="use" hidden>
+        <p id="useText" aria-live="polite"></p>
+        <div>
+          <button type="button" class="btn line" data-use="이번 주">이번 주</button>
+          <button type="button" class="btn line" data-use="이번 달">이번 달</button>
+          <button type="button" class="btn line" data-use="한 달 넘음">한 달 넘음</button>
+        </div>
+        <p class="hint" id="useCount"></p>
+      </div>
+      <p class="save" id="saveText" hidden></p>
+      <ol class="order" id="cutList"></ol>
+      <p class="hint" id="cutNone" hidden>지금은 끊을 것이 없어요. 고른 것을 모두 이번 주에 썼어요.</p>
+      <div id="lowBox" hidden>
+        <h3>끊기보다 낮출 것</h3>
+        <ul class="order" id="lowList"></ul>
+      </div>
+      <div id="keepBox" hidden>
+        <h3>계속 쓰는 것</h3>
+        <ul class="order" id="keepList"></ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="dayTitle">
+      <h2 id="dayTitle">결제일</h2>
+      <p class="hint">결제일을 고르면 3일 전에 계속 쓸지 물어봐 달라고 부탁할 수 있어요. 31일을 고르면 짧은 달은 말일로 계산해요.</p>
+      <ul class="days" id="dayList"></ul>
+      <div class="find" id="alarmBox" hidden>
+        <p id="alarmText"></p>
+        <p class="hint">예약한 알림도 피클 사용량 한도를 써요. 그날 한도에 닿으면 새벽 4시까지 알림을 건너뛰어요.</p>
+        <details>
+          <summary>피클에게 갈 부탁</summary>
+          <p class="say" id="alarmSay">‘알릴 날’ 오전 9시마다 그 항목을 이번에도 계속 쓸지 나에게 물어봐 줘. 같은 날에 여러 개면 한 번에 물어봐 줘.
+물어보기 전에 줄일거리 미니앱의 목록을 다시 읽을 수 있으면, 이미 끊은 것은 빼 줘.
+알린 뒤에는 다음 결제일을 계산해서 그 3일 전으로 다시 예약해 줘. 같은 날짜가 없는 달은 말일에 결제되는 것으로 계산해 줘.
+내가 끊겠다고 답하면 위약금과 남은 기간을 먼저 알려 주고, 확인받은 뒤에 해지해 줘.</p>
+        </details>
+        <a class="ask" id="askAlarm" href="prompt:줄일거리 미니앱의 결제 알림 목록을 읽고, 적힌 날 오전 9시에 계속 쓸지 물어보는 알림을 예약해 줘. 해지와 결제는 내가 답한 뒤에만 해 줘.">피클에게 3일 전 알림 부탁하기</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="stub" id="doneSec" aria-labelledby="doneTitle" hidden>
+    <h2 id="doneTitle" tabindex="-1">되찾은 돈</h2>
+    <p class="big" id="doneSum"></p>
+    <p id="doneNow"></p>
+    <ul class="cuts" id="doneList"></ul>
+    <a class="ask thin" id="askProof" href="prompt:줄일거리 미니앱의 되찾은 기록을 읽고, 끊은 뒤에도 결제된 것이 있는지 내 메일 영수증에서 찾아 줘. 환불 신청은 하기 전에 나에게 확인받아 줘.">피클에게 정말 끊겼는지 확인 부탁하기</a>
+  </section>
+</main>
+
+<footer>
+  <p>적은 내용은 만든 사람에게 보내지 않아요. 카드번호, 계좌번호, 비밀번호는 적지 마세요.</p>
+  <p>피클도 실수할 수 있어요. 해지 결과와 금액은 꼭 직접 확인하세요. 서비스 이름은 각 회사의 것이고, 이 앱은 그 회사들이나 Pickle, Inc.가 만든 앱이 아니에요.</p>
+</footer>
+
+<dialog id="edit" aria-labelledby="editTitle">
+  <form id="editForm" novalidate>
+    <div class="sheet-head">
+      <h2 id="editTitle" tabindex="-1"></h2>
+      <button type="button" class="text" data-close>닫기</button>
+    </div>
+    <div class="sheet-body">
+      <label class="field" id="nameField">이름
+        <input type="text" id="editName" maxlength="20" autocomplete="off" placeholder="예: 수영장">
+      </label>
+      <fieldset id="planField">
+        <legend>요금제</legend>
+        <div class="plans" id="plans"></div>
+        <p class="hint" id="planFrom"></p>
+      </fieldset>
+      <label class="field">금액(원)
+        <input type="text" id="editWon" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="예: 9900">
+      </label>
+      <p class="hint" id="editNote"></p>
+      <fieldset id="cycleField">
+        <legend>얼마마다 내나요</legend>
+        <div class="seg">
+          <label><input type="radio" name="cycle" value="월"><span>매달</span></label>
+          <label><input type="radio" name="cycle" value="년"><span>매년</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>결제일</legend>
+        <div class="when">
+          <select id="editMon" aria-label="결제하는 달"></select>
+          <select id="editDay" aria-label="결제하는 날"></select>
+        </div>
+      </fieldset>
+      <fieldset id="usedField">
+        <legend>마지막으로 쓴 때</legend>
+        <div class="seg">
+          <label><input type="radio" name="used" value="이번 주"><span>이번 주</span></label>
+          <label><input type="radio" name="used" value="이번 달"><span>이번 달</span></label>
+          <label><input type="radio" name="used" value="한 달 넘음"><span>한 달 넘음</span></label>
+        </div>
+      </fieldset>
+      <div class="ends" id="editEnds">
+        <button type="button" class="text" id="editAsk"></button>
+        <button type="button" class="text red" id="editDrop">목록에서 빼기</button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <p class="warn" id="editWarn" aria-live="assertive" hidden></p>
+      <button type="submit" class="btn wide" id="editSave">저장하기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask" aria-labelledby="askTitle">
+  <div class="sheet-head">
+    <h2 id="askTitle" tabindex="-1"></h2>
+    <button type="button" class="text" data-close>닫기</button>
+  </div>
+  <div class="sheet-body">
+    <dl class="facts" id="askFacts"></dl>
+    <ul class="notes" id="askNotes"></ul>
+    <h3>피클에게 갈 부탁</h3>
+    <p class="say" id="askSay"></p>
+    <button type="button" class="text" id="askSelf"></button>
+  </div>
+  <div class="sheet-foot">
+    <a class="ask" id="askCut" href="prompt:줄일거리 미니앱에서 방금 고른 해지 부탁을 읽고, 위약금과 남은 기간을 먼저 알려 줘. 해지하기 전에 꼭 나에게 확인받고, 끝나면 해지된 화면을 보여 줘.">피클에게 해지 부탁하기</a>
+    <a class="ask" id="askLow" href="prompt:줄일거리 미니앱에서 방금 고른 요금을 읽고, 더 싼 요금제 세 가지를 위약금까지 적어 표로 보여 줘. 바꾸기 전에 꼭 나에게 확인받아 줘.">피클에게 요금 낮추기 부탁하기</a>
+    <p class="hint" id="askHint"></p>
+  </div>
+</dialog>
+
+<dialog id="low" aria-labelledby="lowTitle">
+  <form id="lowForm" novalidate>
+    <div class="sheet-head">
+      <h2 id="lowTitle" tabindex="-1"></h2>
+      <button type="button" class="text" data-close>닫기</button>
+    </div>
+    <div class="sheet-body">
+      <p id="lowText"></p>
+      <label class="field">새 금액(원)
+        <input type="text" id="lowWon" inputmode="numeric" maxlength="9" autocomplete="off">
+      </label>
+    </div>
+    <div class="sheet-foot">
+      <p class="warn" id="lowWarn" aria-live="assertive" hidden></p>
+      <button type="submit" class="btn wide">되찾은 돈에 적기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="card" aria-labelledby="cardTitle">
+  <div class="sheet-head">
+    <h2 id="cardTitle" tabindex="-1">공유 카드</h2>
+    <button type="button" class="text" data-close>닫기</button>
+  </div>
+  <div class="sheet-body">
+    <div class="seg" id="cardKind" role="group" aria-label="카드 종류" hidden>
+      <button type="button" data-kind="sum" aria-pressed="true">나가는 돈</button>
+      <button type="button" data-kind="back" aria-pressed="false">되찾은 돈</button>
+    </div>
+    <img id="cardImg" alt="" width="1080" height="1350">
+    <label class="check"><input type="checkbox" id="cardHide"><span>항목 이름 가리기</span></label>
+    <p class="hint" id="cardHint" aria-live="polite">저장이 안 되면 그림을 길게 눌러 보세요.</p>
+  </div>
+  <div class="sheet-foot">
+    <div class="two">
+      <button type="button" class="btn" id="cardShare" hidden>공유하기</button>
+      <a class="btn" id="cardSave" download="jurilgeori-card.png" hidden>그림 저장하기</a>
+    </div>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="card.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
