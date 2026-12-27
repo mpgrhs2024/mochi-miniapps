@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E6EBE8">
+<title>오목 클래식</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+	<div id="tabbed" class="tabbed">
+		<div id="tab" class="page"></div>
+		<nav class="tabs" aria-label="주요 메뉴">
+			<button data-act="tab" data-tab="home" data-icon="home">홈</button>
+			<button data-act="tab" data-tab="records" data-icon="book">기보</button>
+			<button data-act="tab" data-tab="mine" data-icon="chart">내 기록</button>
+		</nav>
+	</div>
+
+	<section id="play" class="full" hidden>
+		<header class="top">
+			<button class="icon-btn" data-act="leave" data-icon="back" aria-label="대국 나가기"></button>
+			<div><b id="ply"></b><span id="opening"></span></div>
+			<button class="icon-btn" data-act="settings" data-icon="set" aria-label="설정"></button>
+		</header>
+		<div class="stage">
+			<div class="main">
+				<div id="players" class="players"></div>
+				<div id="viewport"><div class="board-box" data-board="board"></div></div>
+			</div>
+			<div class="aside">
+				<div id="say" class="say" aria-live="polite"></div>
+				<div class="place">
+					<button class="btn" data-dir="-1,0" aria-label="왼쪽으로">←</button>
+					<button class="btn" data-dir="0,-1" aria-label="위로">↑</button>
+					<button class="btn" data-dir="0,1" aria-label="아래로">↓</button>
+					<button class="btn" data-dir="1,0" aria-label="오른쪽으로">→</button>
+					<button class="btn" id="place" data-act="primary"></button>
+				</div>
+				<div class="tools">
+					<button data-act="undo"><b>무르기</b><small></small></button>
+					<button data-act="hint"><b>힌트</b><small></small></button>
+					<button data-act="zoom"><b>확대</b><small></small></button>
+					<button data-act="resign"><b>기권</b><small></small></button>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="review" class="full" hidden>
+		<header class="top">
+			<button class="icon-btn" data-act="close-review" data-icon="back" aria-label="복기 닫기"></button>
+			<div><b>복기</b><span id="review-sub"></span></div>
+		</header>
+		<div class="stage">
+			<div class="main"><div class="board-box" data-board="review-board"></div></div>
+			<div class="aside">
+				<div class="card graph">
+					<div class="graph-head"><b id="graph-now"></b><span id="graph-note"></span></div>
+					<svg id="graph" class="block" viewBox="0 0 340 112" role="img" aria-label="수순별 흑 승률"></svg>
+					<div class="slider">
+						<button class="icon-btn" data-act="step" data-by="-1" data-icon="back" aria-label="이전 수"></button>
+						<input id="slider" type="range" min="0" value="0" aria-label="수순">
+						<button class="icon-btn" data-act="step" data-by="1" data-icon="go" aria-label="다음 수"></button>
+					</div>
+				</div>
+				<div id="spots"></div>
+				<button class="btn primary block" id="replay" data-act="replay"></button>
+			</div>
+		</div>
+	</section>
+</main>
+
+<div id="sheet-root" class="sheet-root" hidden>
+	<div class="backdrop" data-act="close"></div>
+	<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<script src="renju.js"></script>
+<script src="ai.js"></script>
+<script src="rating.js"></script>
+<script src="app-core.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
