@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<title>한곡줄게</title>
+<meta name="description" content="둘이 하루 한 곡씩 번갈아 적어 한 달에 테이프 하나를 채우는 앱">
+<link rel="stylesheet" href="style.css">
+<!--
+피클에게: 이 앱의 저장값은 localStorage에 있습니다. 초대받아 함께 쓰는 사람도 같은 값을 봅니다.
+  두 사람의 별명       hangok:names               {"A면": "별명", "B면": "별명"}
+  하루 한 곡           hangok:song:연-월-일:면    {"날", "면", "시각", "곡", "가수", "쪽지"}
+  편지용 한 달 기록    hangok:letter              {"달", "A면", "B면", "곡 목록": [{"날", "누가", "곡", "가수", "쪽지"}]}
+  방금 고른 곡         hangok:now                 {"날", "누가", "곡", "가수"}
+prompt: 링크의 문장은 이 파일에 적힌 그대로 둡니다. 스크립트로 바꾸지 않습니다.
+링크 문장은 띄어쓰기까지 120자를 넘으면 등록할 때 지워집니다. 고칠 때는 115자 이하로 씁니다.
+-->
+</head>
+<body>
+<main class="card">
+  <header class="spine">
+    <div>
+      <p class="spine-title" id="tapeTitle"></p>
+      <h1>한곡줄게</h1>
+    </div>
+  </header>
+
+  <section class="front" aria-labelledby="heroMeta">
+    <h2 class="meta" id="heroMeta"></h2>
+    <p class="stamp" id="stamp" hidden>예시</p>
+    <div id="hero">
+      <p class="song" id="heroSong"></p>
+      <p class="artist" id="heroArtist"></p>
+      <p class="note" id="heroNote"></p>
+    </div>
+    <button type="button" class="text" id="heroOpen">들을 곳 찾기와 카드로 보내기</button>
+
+    <div class="turn" id="start" hidden>
+      <p class="turn-who">둘이서 한 달에 테이프 하나</p>
+      <p class="turn-sub">하루 한 곡과 쪽지 한 줄. 한 사람은 A면, 한 사람은 B면에 번갈아 적어요. 위의 곡과 가수는 지어낸 이름이에요.</p>
+      <button type="button" class="btn" id="begin">우리 테이프 시작하기</button>
+    </div>
+
+    <div class="turn" id="turn" hidden>
+      <p class="turn-who" id="turnWho"></p>
+      <p class="turn-sub" id="turnSub"></p>
+      <button type="button" class="btn" id="put" hidden></button>
+      <button type="button" class="btn line" id="invite" hidden>둘이 같이 쓰는 법</button>
+      <div class="turn-more">
+        <button type="button" class="text" id="early" hidden></button>
+        <button type="button" class="text" id="reload">새 곡 불러오기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="index" aria-labelledby="listTitle">
+    <div class="index-head">
+      <div>
+        <h2 id="listTitle"></h2>
+        <p id="listCount"></p>
+      </div>
+      <div class="months">
+        <button type="button" class="text" id="prev" hidden></button>
+        <button type="button" class="text" id="next" hidden></button>
+      </div>
+    </div>
+    <ol class="rows" id="rows"></ol>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+
+  <section class="flap" aria-labelledby="flapTitle">
+    <h2 id="flapTitle"></h2>
+    <button type="button" class="tool" id="openAlbum"><b id="albumName"></b><span>A면과 B면 곡 목록이 그림 한 장으로 나와요. 쪽지는 들어가지 않아요.</span></button>
+    <button type="button" class="tool" id="openLetter"><b>피클에게 편지로 엮어 달라고 하기</b><span>보내기 전에 나에게 먼저 물어보게 해 두었어요.</span></button>
+    <button type="button" class="tool" id="openHelp"><b>둘이 같이 쓰는 법</b><span>초대하기, 별명 바꾸기</span></button>
+    <div class="small">
+      <p>노래는 제목과 가수만 적어요. 앨범 표지, 가사, 소리는 싣지 않아요.</p>
+      <p>이 앱은 Pickle, Inc.가 만든 앱이 아니에요.</p>
+    </div>
+  </section>
+</main>
+<p class="told" id="told" role="status"></p>
+
+<dialog class="sheet" id="names" aria-labelledby="namesTitle">
+  <form id="namesForm" novalidate>
+    <div class="sheet-head"><h2 id="namesTitle">속지에 적을 별명</h2><button type="button" class="text" data-close>닫기</button></div>
+    <div class="sheet-body">
+      <p>실명 말고 둘만 아는 별명으로 적어 주세요. 여덟 글자까지예요.</p>
+      <label class="line" data-side="A"><span>A면을 맡을 사람</span><input type="text" id="nameA" maxlength="40" autocomplete="off" autocapitalize="off" enterkeyhint="next" placeholder="예: 보리"></label>
+      <label class="line" data-side="B"><span>B면을 맡을 사람</span><input type="text" id="nameB" maxlength="40" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="예: 호두"></label>
+      <p class="warn" id="namesWarn" role="alert" hidden></p>
+      <p class="hint" id="namesTry">스토어에서 써 보는 중이라면 먼저 앱을 받아 주세요. 받지 않고 써 보기만 한 앱의 기록은 나중에 지워질 수 있어요.</p>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn" id="namesSave"></button></div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="write" aria-labelledby="writeTitle">
+  <form id="writeForm" novalidate>
+    <div class="sheet-head"><h2 id="writeTitle"></h2><button type="button" class="text" data-close>닫기</button></div>
+    <div class="sheet-body" id="writeBody">
+      <p id="writeWhen"></p>
+      <div class="ask-box" id="midnight" hidden>
+        <p id="midnightText"></p>
+        <button type="button" class="btn line" id="toToday"></button>
+      </div>
+      <label class="line"><span>곡 제목</span><input type="text" id="fSong" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
+      <label class="line"><span>가수 <small>몰라도 돼요</small></span><input type="text" id="fArtist" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
+      <label class="line"><span>쪽지 한 줄 <small>비워도 돼요</small></span><textarea id="fNote" rows="2" maxlength="80" enterkeyhint="done"></textarea></label>
+      <p class="warn" id="writeWarn" role="alert" hidden></p>
+      <div class="ask-box" id="clash" role="alert" hidden>
+        <p id="clashText"></p>
+        <button type="button" class="btn line" id="clashMine">내가 적은 곡으로 바꾸기</button>
+        <button type="button" class="btn line" id="clashKeep">적혀 있던 곡 그대로 두기</button>
+      </div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn" id="writeSave"></button></div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="song" aria-labelledby="songMeta">
+  <div class="sheet-head"><h2 id="songMeta"></h2><button type="button" class="text" data-close>닫기</button></div>
+  <div class="sheet-body" id="songBody" tabindex="0" role="group" aria-labelledby="songMeta">
+    <p class="song" id="songName"></p>
+    <p class="artist" id="songArtist"></p>
+    <p class="note" id="songNote"></p>
+  </div>
+  <div class="sheet-foot">
+    <a class="btn" id="askSong" href="prompt:한곡줄게 미니앱에서 방금 고른 곡을 읽고, 바로 들을 수 있는 공식 링크를 찾아 줘. 제목이 같은 곡이 여럿이면 가수를 보고 골라 줘. 결제는 하지 마.">피클에게 들을 곳 물어보기</a>
+    <p class="warn" id="songWarn" role="alert" hidden></p>
+    <div class="trio">
+      <button type="button" class="btn line" id="songCard">카드 만들기</button>
+      <button type="button" class="btn line" id="songEdit">고치기</button>
+      <button type="button" class="btn line" id="songDrop">지우기</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="picture" aria-labelledby="pictureTitle">
+  <div class="sheet-head"><h2 id="pictureTitle"></h2><button type="button" class="text" data-close>닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="pictureTitle">
+    <p id="pictureWait" role="status">그리는 중이에요.</p>
+    <img id="pictureImg" alt="" width="1080" height="1350" hidden>
+  </div>
+  <div class="sheet-foot">
+    <a class="btn" id="pictureSave" download="hangokjulge.png" hidden>그림 저장하기</a>
+    <p>저장이 안 되면 그림을 길게 눌러 저장하세요.</p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="letter" aria-labelledby="letterTitle">
+  <div class="sheet-head"><h2 id="letterTitle"></h2><button type="button" class="text" data-close>닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="letterTitle">
+    <p id="letterWhat"></p>
+    <ol class="steps">
+      <li>아래 버튼을 누르면 피클 채팅으로 넘어가요.</li>
+      <li>피클이 그 기록을 읽고 편지 초안을 써요.</li>
+      <li>누구에게 보낼지 묻고, 보내기 전에 나에게 확인받게 적어 두었어요.</li>
+    </ol>
+    <p class="warn" id="letterWarn" role="alert" hidden></p>
+  </div>
+  <div class="sheet-foot">
+    <a class="btn" id="askLetter" href="prompt:한곡줄게 미니앱의 편지용 한 달 기록을 읽고, 곡과 쪽지를 엮어 짧은 편지를 써 줘. 가사는 옮기지 마. 누구에게 보낼지 묻고, 보내기 전에 나에게 먼저 확인해 줘.">피클에게 편지 부탁하기</a>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="help" aria-labelledby="helpTitle">
+  <div class="sheet-head"><h2 id="helpTitle">둘이 같이 쓰는 법</h2><button type="button" class="text" data-close>닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="helpTitle">
+    <ol class="steps">
+      <li>화면 위쪽의 점 세 개(⋯)를 누르고, 공유에서 함께 쓰기로 상대를 초대해요.</li>
+      <li>상대가 초대를 받으면 둘이 같은 속지를 보고 적어요.</li>
+      <li>곡을 놓아도 상대에게 알림은 가지 않아요. 놓았다고 직접 한마디 해 주세요.</li>
+    </ol>
+    <h3>보기 전용 링크는 달라요</h3>
+    <p>그 링크로는 읽기만 할 수 있고, 링크를 가진 사람은 쪽지까지 모두 볼 수 있어요.</p>
+    <h3>상대가 피클을 안 쓴다면</h3>
+    <p>내 곡을 카드로 만들어 메신저로 보내세요. 상대가 알려 준 곡은 상대 면에 내가 대신 적으면 돼요.</p>
+  </div>
+  <div class="sheet-foot" id="helpFoot"><button type="button" class="btn line" id="rename">별명 바꾸기</button></div>
+</dialog>
+
+<dialog class="small-box" id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">이 곡을 지울까요?</h2>
+  <p id="sureText"></p>
+  <div>
+    <button type="button" class="btn" id="sureYes">지우기</button>
+    <button type="button" class="btn line" data-close autofocus>그대로 두기</button>
+  </div>
+</dialog>
+
+<script src="tape.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
