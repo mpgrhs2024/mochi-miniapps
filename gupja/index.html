@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<title>스무 번만 굽자</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="하루 스무 번의 불로 붕어빵 한 마리를 어디까지 키우나 보는 게임">
+<link rel="stylesheet" href="style.css">
+<!--
+저장값과 prompt: 링크 설명
+돈이나 값이 있는 것을 걸지 않는 놀이다. 광고, 결제, 바깥 요청이 없다.
+localStorage에 적는 이름
+  gupja:now              지금 판의 요약. 결과가 나올 때와 prompt: 링크를 누를 때 적는다. 구운 순서와 +15의 모습은 담지 않는다
+  gupja:day:연-월-일     그날 고른 순서(w 약불, s 센불, p 담기), 끝났는지, 친구 제보
+  gupja:num:번호         불 번호로 구운 판. 내용은 위와 같다
+  gupja:shelf            속마다 가장 높이 담은 단계, 본 모습
+  gupja:tomb             묘비 최근 30개
+  gupja:count            불마다 누른 횟수와 결과
+  gupja:set              설정
+prompt: 링크의 문장은 아래에 적힌 그대로 쓰인다. script는 이 문장을 바꾸지 않는다.
+-->
+</head>
+<body>
+<svg class="away" aria-hidden="true"><defs>
+  <symbol id="f1" viewBox="0 0 16 20"><path d="M8 1.2C8.9 5 13.8 7.6 13.8 12.8C13.8 16.6 11.2 19 8 19S2.2 16.6 2.2 12.8C2.2 10.2 3.6 8.6 4.6 6.6C5.2 8 5.8 8.8 6.6 9.2C6.4 6.4 6.8 3.4 8 1.2Z"/></symbol>
+  <symbol id="f3" viewBox="0 0 34 22"><path d="M17 .8C18.2 5.4 24 8.4 24 14.4C24 18.8 21 21.4 17 21.4S10 18.8 10 14.4C10 11.4 11.6 9.6 12.8 7.2C13.6 8.8 14.2 9.8 15.2 10.2C15 7 15.6 3.4 17 .8ZM7 7C7.6 9.6 9 11.2 9 14.2C9 17.2 9.8 19.4 11.2 21C6 22.2 1.6 19.6 1.6 15.4C1.6 13.4 2.6 12.2 3.4 10.8C4 12 4.4 12.6 5.2 12.8C5 10.8 5.8 8.6 7 7ZM27 7C28.2 8.6 29 10.8 28.8 12.8C29.6 12.6 30 12 30.6 10.8C31.4 12.2 32.4 13.4 32.4 15.4C32.4 19.6 28 22.2 22.8 21C24.2 19.4 25 17.2 25 14.2C25 11.2 26.4 9.6 27 7Z"/></symbol>
+</defs></svg>
+
+<main id="home">
+  <h1 class="away">스무 번만 굽자</h1>
+  <div class="top">
+    <header>
+      <p id="when"><b id="date"></b><span id="fill"></span></p>
+      <nav aria-label="다른 화면">
+        <button type="button" id="openReport">친구 제보</button>
+        <button type="button" id="openShelf">진열장</button>
+        <button type="button" id="openSet">설정</button>
+      </nav>
+    </header>
+    <button type="button" id="notice" class="notice" hidden></button>
+    <div id="fires" role="img"></div>
+    <p id="facts"><span id="left"></span><span id="dish"></span><span id="limit"></span></p>
+    <p id="rare" hidden></p>
+  </div>
+
+  <div id="stage">
+    <canvas id="scene" role="img" aria-label="무쇠 틀 안의 붕어빵"></canvas>
+    <p id="first" hidden>처음 본 모습</p>
+    <button type="button" id="tombNow" hidden>묘비 카드</button>
+  </div>
+
+  <div class="panel">
+    <div id="say">
+      <canvas id="next1" class="next" aria-hidden="true"></canvas>
+      <div aria-live="polite"><p id="name"></p><p id="line"></p></div>
+      <canvas id="next2" class="next" aria-hidden="true"></canvas>
+    </div>
+
+    <section id="act" aria-label="굽기">
+      <button type="button" id="one" class="weak"><b>굽기</b><span></span></button>
+      <div id="two" hidden>
+        <button type="button" id="weak" class="weak"><b><svg aria-hidden="true"><use href="#f1"/></svg>약불<i></i></b><span></span></button>
+        <button type="button" id="strong" class="strong"><b><svg aria-hidden="true"><use href="#f3"/></svg>센불<i></i></b><span></span></button>
+      </div>
+      <div class="pair" id="more">
+        <button type="button" id="plate" class="dish" hidden>접시에 담기</button>
+        <button type="button" id="stop" class="dish" hidden>오늘은 여기까지</button>
+        <a id="askPlate" class="ask reads" hidden href="prompt:스무 번만 굽자 미니앱에서 지금 단계와 남은 불, 친구가 태운 불을 읽고, 담을지 더 구울지 한 문장으로 골라 줘.">담을까 말까 물어보기</a>
+        <a id="askLine" class="ask reads" hidden href="prompt:스무 번만 굽자 미니앱에서 방금 탄 붕어빵의 기록을 읽고 웃긴 묘비명 세 개를 한 줄씩 지어 줘. 보내지는 말고 여기에 보여 줘.">묘비명 지어 달라고 하기</a>
+      </div>
+    </section>
+
+    <section id="result" aria-label="결과" hidden>
+      <div id="squares" role="img"></div>
+      <p id="burnt"></p>
+      <button type="button" id="openShare" class="dish big">친구에게 알려 주기</button>
+      <div class="pair">
+        <button type="button" id="openCard" class="plain">카드 만들기</button>
+        <button type="button" id="openNum" class="plain">불 번호로 굽기</button>
+      </div>
+      <button type="button" id="back" class="plain" hidden>오늘의 결과로 돌아가기</button>
+      <div class="links">
+        <a class="ask reads" href="prompt:스무 번만 굽자 미니앱의 방금 결과를 읽고 친구에게 보낼 짧은 글을 써 줘. 태운 불 번호를 꼭 넣어 줘. 보내지는 말고 여기에 보여 줘.">친구에게 알릴 글 부탁하기</a>
+        <a class="ask" href="prompt:매일 저녁 8시에 스무 번만 굽자의 오늘 불이 켜져 있다고 알려 주는 예약을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 하기</a>
+      </div>
+      <p class="small">밑줄 친 단추는 피클에게 부탁하는 것이라 피클 앱 안에서만 열려요. 알림은 앱이 아니라 피클의 "예약한 작업"이 보내요. 보낼 때마다 피클 사용량을 쓰고, 그날 한도에 닿으면 건너뛸 수 있어요.</p>
+    </section>
+    <p id="nosave" class="small" hidden>이 기기에서는 저장이 막혀 있어요. 게임은 되지만, 화면을 닫으면 기록이 남지 않아요.</p>
+  </div>
+</main>
+
+<dialog id="report" aria-labelledby="reportT">
+  <div class="bar"><h2 id="reportT" tabindex="-1" autofocus>친구 제보 넣기</h2><button type="button" data-close>닫기</button></div>
+  <p>친구가 보낸 글을 통째로 붙여 넣으세요. 같은 불을 태운 번호를 찾아 표시해 드려요.</p>
+  <textarea id="paste" rows="5" aria-label="친구가 보낸 글" placeholder="스무 번만 굽자 12/24 누룽지..."></textarea>
+  <button type="button" id="check" class="dish">제보 확인하기</button>
+  <p id="said" role="status"></p>
+  <ul id="told"></ul>
+  <p class="small">제보는 다섯 명까지 받아요. 제보된 불의 차례가 오면 단추의 확률이 다시 계산돼요.</p>
+</dialog>
+
+<dialog id="shelf" aria-labelledby="shelfT">
+  <div class="bar"><h2 id="shelfT" tabindex="-1" autofocus>진열장</h2><button type="button" data-close>닫기</button></div>
+  <button type="button" id="openYday" class="plain" hidden>어제의 불길 보기</button>
+  <h3>본 모습 <span id="seenN"></span></h3>
+  <ul id="forms"></ul>
+  <h3>속마다 가장 높이 담은 단계 <span id="topN"></span></h3>
+  <ul id="tops"></ul>
+  <h3>묘지 <span id="tombN"></span></h3>
+  <ul id="tombs"></ul>
+  <p id="noTomb" class="small">아직 아무도 묻히지 않았어요.</p>
+  <a id="askLine2" class="ask reads" href="prompt:스무 번만 굽자 미니앱에서 방금 탄 붕어빵의 기록을 읽고 웃긴 묘비명 세 개를 한 줄씩 지어 줘. 보내지는 말고 여기에 보여 줘.">묘비명 지어 달라고 하기</a>
+</dialog>
+
+<dialog id="yday" aria-labelledby="ydayT">
+  <div class="bar"><h2 id="ydayT" tabindex="-1" autofocus>어제의 불길</h2><button type="button" data-close>닫기</button></div>
+  <p id="ydaySay"></p>
+  <canvas id="ydayMap" role="img" aria-label="어제의 불길 20개와 내가 고른 길"></canvas>
+  <p class="key"><span class="mine">내가 고른 길</span><span class="best">끝까지 갈 수 있던 길 하나</span></p>
+  <div class="scroll"><table id="ydayRows"><thead><tr><th>불</th><th>세기</th><th>내 길</th><th>끝까지 가는 길</th></tr></thead><tbody></tbody></table></div>
+</dialog>
+
+<dialog id="share" aria-labelledby="shareT">
+  <div class="bar"><h2 id="shareT" tabindex="-1" autofocus>친구에게 알려 주기</h2><button type="button" data-close>닫기</button></div>
+  <p>칸을 누르면 글이 모두 선택돼요. 복사해서 카톡에 붙여 넣으세요.</p>
+  <textarea id="shareText" rows="9" readonly aria-label="친구에게 보낼 글"></textarea>
+  <p class="small">태운 불의 번호만 들어 있고, 구운 순서는 들어 있지 않아요. 친구가 이 글을 앱에 붙여 넣으면 제보가 돼요.</p>
+  <a class="ask reads" href="prompt:스무 번만 굽자 미니앱의 방금 결과를 읽고 친구에게 보낼 짧은 글을 써 줘. 태운 불 번호를 꼭 넣어 줘. 보내지는 말고 여기에 보여 줘.">친구에게 알릴 글 부탁하기</a>
+</dialog>
+
+<dialog id="card" aria-labelledby="cardT">
+  <div class="bar"><h2 id="cardT" tabindex="-1" autofocus>카드</h2><button type="button" data-close>닫기</button></div>
+  <div class="pair" id="cardTabs"><button type="button" id="tabBread" class="plain">붕어빵 카드</button><button type="button" id="tabTomb" class="plain">묘비 카드</button></div>
+  <img id="cardImg" alt="">
+  <a id="cardSave" class="dish" download="gupja-card.png">그림 저장하기</a>
+  <p class="small">저장되지 않으면 그림을 길게 눌러 저장하세요.</p>
+</dialog>
+
+<dialog id="num" aria-labelledby="numT">
+  <div class="bar"><h2 id="numT" tabindex="-1" autofocus>불 번호로 굽기</h2><button type="button" data-close>닫기</button></div>
+  <p>번호마다 불길이 정해져 있어요. 친구와 같은 번호를 구워 겨뤄 보세요. 한 번호는 한 번만 구울 수 있어요.</p>
+  <label for="numIn">불 번호 (1부터 9999까지)</label>
+  <div class="pair"><input id="numIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off"><button type="button" id="numGo" class="dish">이 번호로 굽기</button></div>
+  <button type="button" id="numAny" class="plain">안 구운 번호 아무거나</button>
+  <p id="numSaid" role="status"></p>
+  <p class="small">새 모습은 오늘의 불에서만 열려요. 아직 못 본 모습은 여기서 검은 윤곽으로 나와요.</p>
+  <h3>구운 번호 <span id="numN"></span></h3>
+  <ul id="nums"></ul>
+</dialog>
+
+<dialog id="set" aria-labelledby="setT">
+  <div class="bar"><h2 id="setT" tabindex="-1" autofocus>설정</h2><button type="button" data-close>닫기</button></div>
+  <h3>굽는 법</h3>
+  <ul class="how">
+    <li>하루에 불이 스무 개 있어요. 구울 때마다 하나씩 차례로 써요.</li>
+    <li>+3부터 불을 골라요. 약불은 한 단계, 센불은 두 단계 올라요. 센불은 더 잘 타요.</li>
+    <li>접시에 담으면 타지 않아요. 새 반죽으로 남은 불을 이어 써요.</li>
+    <li>담은 것 가운데 가장 높은 단계가 오늘의 기록이에요.</li>
+    <li>오늘 불의 끝은, 모든 불길을 알고 골랐다면 갈 수 있던 가장 높은 단계예요.</li>
+    <li>같은 날에는 모두 같은 불이에요. 친구가 태운 번호를 알면 그 불을 조심할 수 있어요.</li>
+    <li>위쪽 줄에서 가위표는 내가 태운 불, 느낌표는 친구가 태웠다고 알려 준 불이에요.</li>
+    <li>기다리기 싫으면 굽는 동안 그림을 누르세요. 결과가 바로 나와요.</li>
+  </ul>
+  <h3>확률표</h3>
+  <div class="scroll"><table id="odds"><thead><tr><th rowspan="2">지금</th><th colspan="2">약불</th><th colspan="2">센불</th></tr><tr><th>성공</th><th>탈 확률</th><th>성공</th><th>탈 확률</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">성공도 타기도 아닌 나머지는 "그대로"예요. 약불은 한 단계, 센불은 두 단계 올라요.</p>
+  <h3>내 불 통계</h3>
+  <ul id="stats"></ul>
+  <h3>움직임</h3>
+  <label class="check"><input type="checkbox" id="calm"><span>움직임 줄이기. 흔들림, 김, 눈을 빼고 결과를 바로 보여 줘요</span></label>
+  <h3>알림</h3>
+  <a class="ask" href="prompt:매일 저녁 8시에 스무 번만 굽자의 오늘 불이 켜져 있다고 알려 주는 예약을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 하기</a>
+  <p class="small">알림은 앱이 아니라 피클의 "예약한 작업"이 보내요. 보낼 때마다 피클 사용량을 쓰고, 그날 한도에 닿으면 건너뛸 수 있어요.</p>
+  <h3>기록</h3>
+  <button type="button" id="wipe" class="plain">기록 지우기</button>
+  <p class="small">진열장, 묘지, 불 통계를 지워요. 오늘 판과 이미 구운 불 번호는 남아요.</p>
+  <p class="small">스무 번만 굽자 v1</p>
+</dialog>
+
+<script src="engine.js"></script>
+<script src="text.js"></script>
+<script src="bread.js"></script>
+<script src="fish.js"></script>
+<script src="fill.js"></script>
+<script src="forms.js"></script>
+<script src="scene.js"></script>
+<script src="store.js"></script>
+<script src="share.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
