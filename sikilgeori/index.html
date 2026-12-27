@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>시킬거리</title>
+<meta name="description" content="빈칸만 채우면 피클에게 맡길 문장이 완성되는 심부름 주문지">
+<link rel="stylesheet" href="style.css">
+<!--
+피클에게: 이 앱의 저장값은 localStorage에 있습니다.
+  방금 고른 심부름   sikil:now              {"심부름": "이름", "부탁": "완성된 부탁 문장 전체"}
+  단골 1번~6번 칸    sikil:slot:1 ~ slot:6  {"심부름": "이름", "부탁": "완성된 부탁 문장 전체", ...}
+링크를 받으면 "부탁" 값을 읽고 그 문장대로 진행하세요.
+prompt: 링크의 href는 이 파일에 적힌 그대로 둡니다. 스크립트로 바꾸지 않습니다.
+링크 문장은 120자를 넘으면 등록할 때 지워집니다. 고칠 때는 115자 이하로 쓰고 cards.js의 go와 똑같이 맞춥니다.
+-->
+</head>
+<body>
+<header class="head">
+  <button type="button" class="text" id="openReceipt">영수증</button>
+  <h1>시킬거리</h1>
+  <p id="date"></p>
+</header>
+
+<main>
+  <section class="asked" id="asked" aria-live="polite" hidden>
+    <p id="askedText"></p>
+    <div>
+      <button type="button" data-res="o">됐어요</button>
+      <button type="button" data-res="x">안 됐어요</button>
+      <button type="button" data-res="-">안 시켰어요</button>
+    </div>
+  </section>
+
+  <section class="regular" id="regular" aria-labelledby="regularTitle" hidden>
+    <div class="bar">
+      <h2 id="regularTitle">단골</h2>
+      <button type="button" class="text" id="editSlots">고치기</button>
+    </div>
+    <div class="slots">
+      <div class="cell">
+        <a class="slot empty" id="slot1" href="prompt:시킬거리 미니앱의 단골 1번 칸을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘."><span class="slot-n">1</span><span class="slot-t"></span><span class="slot-v"></span></a>
+        <div class="tools"><button type="button" data-fix="1"><span class="sr"></span>고치기</button><button type="button" data-drop="1"><span class="sr"></span>비우기</button></div>
+      </div>
+      <div class="cell">
+        <a class="slot empty" id="slot2" href="prompt:시킬거리 미니앱의 단골 2번 칸을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘."><span class="slot-n">2</span><span class="slot-t"></span><span class="slot-v"></span></a>
+        <div class="tools"><button type="button" data-fix="2"><span class="sr"></span>고치기</button><button type="button" data-drop="2"><span class="sr"></span>비우기</button></div>
+      </div>
+      <div class="cell">
+        <a class="slot empty" id="slot3" href="prompt:시킬거리 미니앱의 단골 3번 칸을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘."><span class="slot-n">3</span><span class="slot-t"></span><span class="slot-v"></span></a>
+        <div class="tools"><button type="button" data-fix="3"><span class="sr"></span>고치기</button><button type="button" data-drop="3"><span class="sr"></span>비우기</button></div>
+      </div>
+      <div class="cell">
+        <a class="slot empty" id="slot4" href="prompt:시킬거리 미니앱의 단골 4번 칸을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘."><span class="slot-n">4</span><span class="slot-t"></span><span class="slot-v"></span></a>
+        <div class="tools"><button type="button" data-fix="4"><span class="sr"></span>고치기</button><button type="button" data-drop="4"><span class="sr"></span>비우기</button></div>
+      </div>
+      <div class="cell">
+        <a class="slot empty" id="slot5" href="prompt:시킬거리 미니앱의 단골 5번 칸을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘."><span class="slot-n">5</span><span class="slot-t"></span><span class="slot-v"></span></a>
+        <div class="tools"><button type="button" data-fix="5"><span class="sr"></span>고치기</button><button type="button" data-drop="5"><span class="sr"></span>비우기</button></div>
+      </div>
+      <div class="cell">
+        <a class="slot empty" id="slot6" href="prompt:시킬거리 미니앱의 단골 6번 칸을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘."><span class="slot-n">6</span><span class="slot-t"></span><span class="slot-v"></span></a>
+        <div class="tools"><button type="button" data-fix="6"><span class="sr"></span>고치기</button><button type="button" data-drop="6"><span class="sr"></span>비우기</button></div>
+      </div>
+    </div>
+    <p class="hint" id="regularHint" aria-live="polite"></p>
+  </section>
+
+  <p class="lead" id="lead">하나 고르고 빈칸만 채우면<br>피클에게 맡길 문장이 완성돼요.</p>
+
+  <div class="find">
+    <label class="f"><span class="f-k">찾기</span><input type="search" id="q" maxlength="20" autocomplete="off" enterkeyhint="search" placeholder="예: 치과, 등본, 환불"></label>
+    <button type="button" class="text" id="qClear" hidden>지우기</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="묶음 고르기">
+    <button type="button" data-g="" aria-pressed="true">전체<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+    <button type="button" data-g="a" aria-pressed="false">전화<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+    <button type="button" data-g="b" aria-pressed="false">예약<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+    <button type="button" data-g="c" aria-pressed="false">해지<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+    <button type="button" data-g="d" aria-pressed="false">서류<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+    <button type="button" data-g="e" aria-pressed="false">쇼핑<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+    <button type="button" data-g="f" aria-pressed="false">정리<svg viewBox="0 0 60 42" preserveAspectRatio="none" aria-hidden="true"><path d="M13 9C28 0 53 4 56 19c2 14-20 20-36 18C6 35 1 24 6 14 10 7 22 3 36 5"/></svg></button>
+  </div>
+
+  <div class="cols" id="cols" aria-hidden="true"><span>시킬 일</span><span>직접 하면 걸리는 시간</span></div>
+  <div class="list" id="list"></div>
+  <p class="none" id="none" role="status" hidden></p>
+
+  <section class="month" id="month" aria-labelledby="monthTitle" hidden>
+    <h2 id="monthTitle"></h2>
+    <p id="monthSum"></p>
+    <button type="button" class="line" id="openReceipt2">이번 달 영수증 만들기</button>
+    <ul id="monthRows"></ul>
+  </section>
+</main>
+
+<footer>
+  <p>피클도 실수할 수 있어요. 결제 금액과 결과는 꼭 직접 확인하세요.</p>
+  <p>시간은 어림값이에요. 이 앱은 Pickle, Inc.가 만든 앱이 아니에요.</p>
+</footer>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <h2 id="sheetTitle"></h2>
+    <button type="button" class="text" id="closeSheet">닫기</button>
+  </div>
+  <div class="sheet-body" id="sheetBody">
+    <div id="fields"></div>
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <h3>피클에게 갈 문장</h3>
+    <p class="say" id="say"></p>
+    <button type="button" class="text" id="pickText">문장 전체 고르기</button>
+    <h3>내가 할 일</h3>
+    <p id="me"></p>
+    <p class="checked" id="checked" hidden></p>
+    <h3 id="pickTitle"></h3>
+    <label class="f"><span class="f-k">칸 이름</span><input type="text" id="slotName" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="안 적으면 심부름 이름"></label>
+    <button type="button" class="line" id="saveSlot" hidden></button>
+    <p class="hint" id="pickNote"></p>
+    <div class="pick" id="pick">
+      <button type="button" data-pick="1"><b>1</b><span></span></button>
+      <button type="button" data-pick="2"><b>2</b><span></span></button>
+      <button type="button" data-pick="3"><b>3</b><span></span></button>
+      <button type="button" data-pick="4"><b>4</b><span></span></button>
+      <button type="button" data-pick="5"><b>5</b><span></span></button>
+      <button type="button" data-pick="6"><b>6</b><span></span></button>
+    </div>
+    <p class="told" id="told" aria-live="polite"></p>
+  </div>
+  <div class="sheet-foot">
+    <a class="go" id="goNow" href="prompt:시킬거리 미니앱에서 방금 고른 심부름을 읽고, 거기 적힌 부탁 문장대로 진행해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="a1" href="prompt:가게에 전화해서 대신 물어봐 줘. 어느 가게인지, 무엇이 궁금한지 먼저 물어봐 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="a2" href="prompt:여러 곳에 전화해서 같은 걸 물어보고 표로 정리해 줘. 동네와 궁금한 것을 먼저 물어봐 줘. 못 들은 답은 지어내지 마. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="a3" href="prompt:고객센터에 대신 물어봐 줘. 회사와 궁금한 것을 먼저 물어봐 줘. 상담원 말과 네 짐작은 나눠서 적어 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="a4" href="prompt:집에 고장 난 곳이 있다고 전하고 고치러 올 날을 물어봐 줘. 누구에게 무엇을 전할지 먼저 물어봐 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="b1" href="prompt:식당을 예약해 줘. 가게, 날짜와 시간, 인원을 먼저 물어봐 줘. 안 되면 앞뒤 1시간도 물어보고, 예약금도 알려 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="b2" href="prompt:미용실을 예약해 줘. 가게, 원하는 때, 시술을 먼저 물어봐 줘. 그때가 안 되면 가능한 시간을 알려 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="b3" href="prompt:병원을 예약해 줘. 병원, 원하는 때, 진료를 먼저 물어봐 줘. 그때가 안 되면 가능한 시간을 알려 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="b4" href="prompt:예약 날짜를 바꿔 줘. 어떤 예약을 언제로 옮길지 먼저 물어봐 줘. 위약금이나 불이익이 있는지도 봐 줘. 밤에는 걸지 마. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="c1" href="prompt:정기 결제를 해지해 줘. 어느 서비스인지 먼저 물어봐 줘. 위약금과 남은 기간을 알려 주고, 끝나면 화면도 보여 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="c2" href="prompt:환불을 요청해 줘. 시작하기 전에 나에게 물어봐 줘: 산 것, 금액, 이유. 환불 조건을 먼저 확인하고 알려 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="c3" href="prompt:반품을 신청해 줘. 시작하기 전에 나에게 물어봐 줘: 쇼핑몰, 물건, 이유. 반품비가 얼마인지 먼저 알려 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="c4" href="prompt:통신비를 낮출 방법을 찾아 줘. 통신사, 지금 요금, 데이터를 먼저 물어봐 줘. 위약금도 적고, 변경은 내가 고른 뒤에 해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="d1" href="prompt:정부24에서 서류를 PDF로 발급해 줘. 어떤 서류를 어디에 쓸지 먼저 물어봐 줘. 신청 전에 지금 주소가 맞는지 확인해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="d2" href="prompt:공고문을 읽고 표로 정리해 줘. 파일은 채팅에 올릴게. 뽑을 것을 먼저 물어봐 줘. 마감일과 금액은 원문 문장도 적어 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="d3" href="prompt:신청서에 넣을 초안을 써 줘. 어떤 신청서인지 먼저 물어봐 줘. 모르는 칸은 비워 두고 물어봐 줘. 제출은 내가 할게. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="d4" href="prompt:내 이름으로 가입된 사이트를 찾아서, 탈퇴할 수 있는 곳을 표로 보여 줘. 탈퇴는 내가 고른 곳만 해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="e1" href="prompt:배송비까지 넣어서 가장 싼 곳 3곳을 표로 보여 줘. 물건과 예산을 먼저 물어봐 줘. 주문은 내가 고른 다음에 해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="e2" href="prompt:지난번에 산 것과 같은 걸로 다시 주문해 줘. 쇼핑몰과 물건을 먼저 물어봐 줘. 비싸졌으면 얼마나 올랐는지 알려 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="e3" href="prompt:매일 한 번 가격을 보다가 원하는 가격이 되면 알려 줘. 물건, 가격, 확인할 시각을 먼저 물어봐 줘. 사지는 말고 알려만 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="e4" href="prompt:항공권을 수하물 요금까지 넣어 싼 순서로 5개 보여 줘. 어디서 어디로, 언제, 몇 명인지 먼저 물어봐 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="f1" href="prompt:메일함에서 광고 메일만 골라 목록으로 보여 줘. 시작하기 전에 나에게 물어봐 줘: 남길 메일. 지우는 건 내가 확인한 다음에 해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="f2" href="prompt:캘린더에서 겹치거나 이동 시간이 빠듯한 일정을 찾아 줘. 시작하기 전에 나에게 물어봐 줘: 볼 기간. 옮기지는 말고 먼저 알려 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="f3" href="prompt:마감일을 찾아서 캘린더에 넣어 줘. 무슨 마감인지 먼저 물어봐 줘. 공식 페이지 주소를 적고, 들어갔는지도 확인해 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <a class="go" data-card="f4" href="prompt:친구의 피클과 이야기해서 만날 날을 맞춰 줘. 누구와 언제쯤인지 먼저 물어봐 줘. 정하기 전에 후보를 보여 줘. 전화, 예약, 결제, 발송은 하기 전에 나에게 먼저 확인해 줘." hidden>피클에게 시키기</a>
+    <p id="goNote"></p>
+  </div>
+</dialog>
+
+<dialog id="receipt" class="sheet" aria-labelledby="receiptTitle">
+  <div class="sheet-head">
+    <h2 id="receiptTitle"></h2>
+    <button type="button" class="text" id="closeReceipt">닫기</button>
+  </div>
+  <div class="sheet-body" tabindex="0" role="group" aria-label="영수증 그림">
+    <p id="receiptNote"></p>
+    <img id="receiptImg" width="1080" height="1350" alt="">
+  </div>
+  <div class="sheet-foot">
+    <a class="big" id="receiptSave" download="sikilgeori-receipt.png" hidden>그림 저장하기</a>
+    <p id="receiptHelp">저장이 안 되면 그림을 길게 눌러 저장하세요.</p>
+    <button type="button" class="text" id="receiptOther" hidden></button>
+  </div>
+</dialog>
+
+<dialog id="ask" class="ask" aria-labelledby="askTitle" aria-describedby="askBody">
+  <h2 id="askTitle"></h2>
+  <p id="askBody"></p>
+  <div>
+    <button type="button" class="yes" id="askYes"></button>
+    <button type="button" class="no" id="askNo" autofocus>그대로 두기</button>
+  </div>
+</dialog>
+
+<script src="cards.js"></script>
+<script src="receipt.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
