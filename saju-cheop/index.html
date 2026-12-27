@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="정확한 만세력으로 세운 사주를 쉬운 말로 한 장에 담아요. 오늘의 흐름, 내 사주, 10년 운, 궁합까지 오프라인으로 봐요.">
+<title>사주첩</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23B3392B' d='M1 1h14v14H1z'/%3E%3Cpath stroke='%23FBF3E8' d='M4 3.5h8M8 3.5v9M5 8h6M3.5 12.5h9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol></svg>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <span class="mark" id="mark" aria-hidden="true"></span>
+    <h1>사주첩</h1>
+    <button type="button" class="who" id="who" data-act="people" aria-haspopup="dialog"></button>
+    <button type="button" class="ic" data-act="settings" aria-haspopup="dialog" aria-label="설정">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+    </button>
+  </div>
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="메뉴">
+      <button type="button" role="tab" id="t-today" aria-controls="p-today" data-tab="today">오늘</button>
+      <button type="button" role="tab" id="t-chart" aria-controls="p-chart" data-tab="chart">내 사주</button>
+      <button type="button" role="tab" id="t-flow" aria-controls="p-flow" data-tab="flow">운 흐름</button>
+      <button type="button" role="tab" id="t-match" aria-controls="p-match" data-tab="match">궁합</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="sample" id="sample" hidden>
+    <span class="badge">예시</span>
+    <p>지어낸 예시 사주예요</p>
+    <button type="button" class="btn" data-act="add">내 사주 넣기</button>
+  </div>
+  <div class="alarm" id="alarm" role="status" hidden></div>
+
+  <!-- 피클 링크는 이 파일에 직접 적힌 주소만 열린다. 스크립트로 바꾸지 않는다 -->
+  <section id="p-today" role="tabpanel" aria-labelledby="t-today" tabindex="-1" hidden>
+    <div id="v-today"></div>
+    <a class="ask" data-ask href="prompt:사주첩 앱에 저장된 내 사주로 오늘 하루를 어떻게 보내면 좋을지 자세히 풀어 줘. 좋은 점과 조심할 점을 같은 비중으로, 쉬운 말로 알려 줘."><b>피클에게 더 깊게 물어보기</b><span>오늘 하루를 어떻게 보내면 좋을까?</span></a>
+  </section>
+  <section id="p-chart" role="tabpanel" aria-labelledby="t-chart" tabindex="-1" hidden>
+    <div id="v-chart"></div>
+    <a class="ask" data-ask href="prompt:사주첩 앱에 저장된 내 사주로 타고난 성격과 어울리는 진로를 자세히 풀어 줘. 어려운 한자어는 쉬운 말로 바꾸고, 근거가 된 글자도 함께 알려 줘."><b>피클에게 더 깊게 물어보기</b><span>내 성격과 어울리는 진로는?</span></a>
+  </section>
+  <section id="p-flow" role="tabpanel" aria-labelledby="t-flow" tabindex="-1" hidden>
+    <div id="v-flow"></div>
+    <a class="ask" data-ask href="prompt:사주첩 앱에 저장된 내 사주로 올해와 내년의 연애운과 진로운을 자세히 풀어 줘. 단정하지 말고 미리 준비하면 좋을 일을 중심으로 알려 줘."><b>피클에게 더 깊게 물어보기</b><span>올해와 내년의 연애운, 진로운은?</span></a>
+  </section>
+  <section id="p-match" role="tabpanel" aria-labelledby="t-match" tabindex="-1" hidden>
+    <div id="v-match"></div>
+    <a class="ask" data-ask="match" href="prompt:사주첩 앱에서 마지막으로 본 궁합으로 두 사람이 잘 지내는 방법을 자세히 알려 줘. 부딪히기 쉬운 상황과 그때 건네면 좋은 말도 예로 들어 줘."><b>피클에게 더 깊게 물어보기</b><span>우리 둘, 어떻게 하면 더 잘 지낼까?</span></a>
+    <div id="v-people"></div>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<!-- 시트 -->
+<div class="veil" id="s-form" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-form">
+  <header><h2 id="h-form" tabindex="-1">사주 넣기</h2><button type="button" class="ic" data-act="close" aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <form class="sb" id="b-form" novalidate autocomplete="off"></form></section></div>
+<div class="veil" id="s-people" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-people">
+  <header><h2 id="h-people" tabindex="-1">누구의 사주를 볼까요?</h2><button type="button" class="ic" data-act="close" aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="sb" id="b-people"></div></section></div>
+<div class="veil" id="s-settings" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-settings">
+  <header><h2 id="h-settings" tabindex="-1">설정</h2><button type="button" class="ic" data-act="close" aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="sb" id="b-settings"></div></section></div>
+<div class="veil" id="s-card" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-card">
+  <header><h2 id="h-card" tabindex="-1">내 사주 한 장</h2><button type="button" class="ic" data-act="close" aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="sb"><img class="shot" id="cardImg" alt="">
+    <p class="fine">생년월일은 카드에 넣지 않아요. 저장 버튼이 반응하지 않으면 그림을 길게 눌러 저장하세요.</p>
+    <a class="btn solid" id="cardSave" download="saju-hanjang.png">이미지 저장</a></div></section></div>
+<div class="veil" id="s-backup" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-backup">
+  <header><h2 id="h-backup" tabindex="-1">백업과 복원</h2><button type="button" class="ic" data-act="close" aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="sb"><h3>내보내기</h3>
+    <p class="fine gap">저장한 사람과 메모, 설정이 파일 하나에 담겨요. 생년월일이 들어 있으니 믿는 곳에만 보관하세요.</p>
+    <div class="row gap"><a class="btn solid" id="backupSave" download="saju-hanjang-backup.json">파일로 저장</a><button type="button" class="btn" data-act="backup-copy">글자로 복사</button></div>
+    <h3>불러오기</h3>
+    <p class="fine gap">지금 있는 사람은 그대로 두고 새 사람만 더해요.</p>
+    <div class="row"><label class="btn">파일 고르기<input type="file" id="backupFile" accept=".json,application/json"></label></div>
+    <label class="lab" for="backupText">또는 복사한 글자를 붙여 넣기</label>
+    <textarea id="backupText" rows="3" spellcheck="false"></textarea>
+    <p class="msg" id="backupMsg" role="status"></p>
+    <button type="button" class="btn" data-act="backup-read">불러오기</button></div></section></div>
+<div class="veil" id="s-copy" hidden><section class="sheet small" role="dialog" aria-modal="true" aria-labelledby="h-copy">
+  <header><h2 id="h-copy" tabindex="-1">아래 글을 복사하세요</h2><button type="button" class="ic" data-act="close" aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="sb"><p class="fine gap">이 기기에서는 자동 복사가 되지 않아요. 글을 길게 눌러 복사하세요.</p><textarea id="copyBox" rows="7" readonly></textarea></div></section></div>
+<div class="veil" id="s-ask" hidden><section class="sheet small" role="alertdialog" aria-modal="true" aria-labelledby="h-ask" aria-describedby="b-ask">
+  <header><h2 id="h-ask" tabindex="-1"></h2></header>
+  <div class="sb"><p id="b-ask" class="gap"></p><div class="row"><button type="button" class="btn" data-act="close">그대로 두기</button><button type="button" class="btn red" id="askYes" data-act="ask-yes"></button></div></div></section></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="wrap">이 앱은 자바스크립트가 켜져 있어야 열려요.</p></noscript>
+
+<script type="text/plain" id="assistant-guide">
+사주첩 기록 안내 (피클용)
+
+[읽을 곳]
+- sj:summary  지금 보고 있는 사람의 사주 요약. 여덟 글자, 오행, 십성, 신살, 대운, 세운이 계산된 채로 들어 있다.
+- sj:match    마지막으로 본 궁합 요약.
+- sj:memo:{id}  사용자가 적은 메모.
+
+[지킬 것]
+- 사주를 새로 계산하지 말고 요약에 적힌 값을 그대로 쓴다. 앱의 만세력이 기준이다.
+- sj:profiles의 생년월일시를 답변에 옮겨 적거나 다른 곳에 보내지 않는다.
+- 저장된 기록을 고치거나 지우지 않는다.
+- sj:summary가 없으면 앱에서 '내 사주 넣기'를 먼저 해 달라고 말한다.
+- hour가 null이면 태어난 시간을 모르는 것이다. 여섯 글자로만 풀고 그 점을 알린다.
+
+[말투]
+- 쉬운 한국어로 풀고, 한자어는 뜻을 함께 적는다.
+- 겁을 주거나 단정하지 않는다. 의료, 법률, 투자 판단은 하지 않는다.
+</script>
+<script src="calendar-data.js"></script>
+<script src="saju-engine.js"></script>
+<script src="texts.js"></script>
+<script src="app-core.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
