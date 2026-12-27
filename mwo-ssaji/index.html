@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light dark">
+<title>뭐가 진짜 싸지?</title>
+<meta name="description" content="가격, 용량, 개수를 적으면 100g, 10ml, 1개 값으로 바꿔 제일 싼 것을 바로 알려 줘요.">
+<script src="config.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0zM2 2h2v2H2z" fill="currentColor"/></pattern></defs></svg>
+
+<header class="top">
+  <h1>뭐가 진짜 싸지?</h1>
+  <nav aria-label="화면 고르기">
+    <button type="button" data-go="weigh" aria-current="page">재기</button>
+    <button type="button" data-go="shelf">진열대</button>
+    <button type="button" data-go="book">수첩</button>
+  </nav>
+</header>
+
+<main>
+  <section id="weigh" class="view" aria-label="재기">
+    <div class="look">
+      <div class="verdict">
+        <div class="say" role="status">
+          <p class="v1"></p>
+          <p class="v2"></p>
+          <p class="v3"></p>
+        </div>
+        <button type="button" class="base" id="base"></button>
+      </div>
+      <div class="rail"><div class="tags" id="tags"></div></div>
+    </div>
+    <div class="hand">
+      <div class="cells" id="cells" role="group" aria-label="적을 칸"></div>
+      <div class="pad" id="pad"></div>
+      <div class="tools">
+        <button type="button" id="toCard">그림 보내기</button>
+        <button type="button" id="toBook">수첩에 적기</button>
+        <button type="button" id="toText">붙여 넣기</button>
+        <button type="button" id="toClear">비우기</button>
+      </div>
+    </div>
+    <div class="facts" id="facts"></div>
+    <!-- 부탁:시작  토스와 웹 판에서는 이 구역을 통째로 뺀다 -->
+    <aside class="ask" aria-label="피클에게 시키기">
+      <h2>피클에게 시키기</h2>
+      <a id="askFind" data-now href="prompt:미니앱 저장값 jinssa:now에서 방금 잰 상품을 읽고, 배송비까지 넣어 더 싸게 파는 곳을 찾아 표로 보여 줘. 주문은 하지 말고, 이름이 없으면 나에게 먼저 물어봐 줘.">더 싸게 파는 곳 찾기</a>
+      <a href="prompt:가격표 사진을 보낼게. 상품마다 이름, 용량, 개수, 가격을 읽고 행사와 배송비까지 넣어 단가가 싼 순서로 표를 만들어 줘.">가격표 사진으로 견주기</a>
+    </aside>
+    <!-- 부탁:끝 -->
+  </section>
+
+  <section id="shelf" class="view" aria-label="진열대" hidden></section>
+
+  <section id="book" class="view" aria-label="수첩" hidden>
+    <div id="bookBody"></div>
+    <!-- 부탁:시작 -->
+    <aside class="ask" id="askBook" aria-label="피클에게 시키기">
+      <h2>피클에게 시키기</h2>
+      <a data-now href="prompt:미니앱 저장값 jinssa:now의 수첩을 읽고, 매주 토요일 아침에 최저 단가보다 싸게 파는 곳을 찾아 알려 주는 예약을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">토요일마다 더 싼 곳 알려 주기</a>
+      <p>예약한 작업은 돌 때마다 피클 사용량을 써요.</p>
+    </aside>
+    <!-- 부탁:끝 -->
+    <div id="bookSet"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+
+<script src="units.js"></script>
+<script src="price.js"></script>
+<script src="read.js"></script>
+<script src="goods.js"></script>
+<script src="shelf.js"></script>
+<script src="digit.js"></script>
+<script src="store.js"></script>
+<script src="plat.js"></script>
+<script src="card.js"></script>
+<script src="weigh.js"></script>
+<script src="game.js"></script>
+<script src="book.js"></script>
+<script src="app.js"></script>
+<!-- 부탁:시작 --><script src="ask.js"></script><!-- 부탁:끝 -->
+<script src="web-bridge.js"></script>
+</body>
+</html>
