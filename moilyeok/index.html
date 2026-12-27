@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>모일역</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>모일역</h1>
+  <button type="button" id="openGroups" class="stopbtn">저장한 모임</button>
+</header>
+
+<main>
+  <div id="back" class="back" hidden>
+    <p id="backText"></p>
+    <div class="acts">
+      <button type="button" id="backYes" class="btn">다녀왔어요, 다음엔 빼기</button>
+      <button type="button" id="backNo" class="btn plain">안 갔어요</button>
+    </div>
+  </div>
+
+  <section id="from" aria-labelledby="lead">
+    <div class="lead">
+      <h2 id="lead" tabindex="-1" aria-live="polite">출발역 두 개를 눌러 주세요</h2>
+      <p id="sub">제일 오래 걸리는 사람이 덜 억울한 동네를 골라요.</p>
+      <ul id="people" class="people" hidden></ul>
+    </div>
+
+    <div id="board" class="board">
+      <div class="row right">
+        <button type="button" class="stop" data-st="정발산"><i aria-hidden="true"></i><span>정발산</span></button>
+        <button type="button" class="stop" data-st="연신내"><i aria-hidden="true"></i><span>연신내</span></button>
+        <button type="button" class="stop" data-st="수유"><i aria-hidden="true"></i><span>수유</span></button>
+        <button type="button" class="stop" data-st="노원"><i aria-hidden="true"></i><span>노원</span></button>
+      </div>
+      <div class="row left">
+        <button type="button" class="stop" data-st="홍대입구"><i aria-hidden="true"></i><span>홍대입구</span></button>
+        <button type="button" class="stop" data-st="왕십리"><i aria-hidden="true"></i><span>왕십리</span></button>
+        <button type="button" class="stop" data-st="건대입구"><i aria-hidden="true"></i><span>건대입구</span></button>
+        <button type="button" class="stop" data-st="천호"><i aria-hidden="true"></i><span>천호</span></button>
+      </div>
+      <div class="row right">
+        <button type="button" class="stop" data-st="부평"><i aria-hidden="true"></i><span>부평</span></button>
+        <button type="button" class="stop" data-st="신도림"><i aria-hidden="true"></i><span>신도림</span></button>
+        <button type="button" class="stop" data-st="신림"><i aria-hidden="true"></i><span>신림</span></button>
+        <button type="button" class="stop" data-st="잠실"><i aria-hidden="true"></i><span>잠실</span></button>
+      </div>
+      <div class="row last">
+        <button type="button" class="stop" data-st="수원"><i aria-hidden="true"></i><span>수원</span></button>
+        <button type="button" class="stop" data-st="사당"><i aria-hidden="true"></i><span>사당</span></button>
+        <button type="button" class="stop" data-st="강남"><i aria-hidden="true"></i><span>강남</span></button>
+        <button type="button" class="stop" data-st="서현"><i aria-hidden="true"></i><span>서현</span></button>
+      </div>
+      <button type="button" id="find" class="btn wide">다른 역 찾기</button>
+    </div>
+  </section>
+
+  <section id="result" class="spine" aria-label="모이기 좋은 동네" hidden>
+    <div id="past" class="past" hidden>
+      <label class="switch"><input type="checkbox" id="skip"><span>지난번 동네 빼기</span></label>
+      <ul id="pastList" class="tags"></ul>
+    </div>
+    <div id="spots"></div>
+    <p class="note">시간은 평일 낮 기준 어림값이에요. 갈아타는 시간은 넣었고, 첫 열차를 기다리거나 역까지 걷는 시간은 뺐어요.</p>
+    <div class="acts keep">
+      <button type="button" id="openSave" class="btn">이 모임 저장</button>
+      <button type="button" id="clear" class="btn plain">처음부터 다시</button>
+    </div>
+  </section>
+
+  <!-- prompt: 링크 네 개는 여기 적힌 그대로 쓴다. 스크립트로 바꾸지 않고, 띄어쓰기까지 115자를 넘기지 않는다 -->
+  <section id="plan" class="spine" aria-labelledby="planTitle" hidden>
+    <div class="step">
+      <h2 id="planTitle">모임 정보</h2>
+      <div class="pair">
+        <label>날짜<input type="date" id="fDate"></label>
+        <label>시각<input type="time" id="fTime" step="600"></label>
+      </div>
+      <div class="field">
+        <span id="nLabel">인원</span>
+        <div class="count" role="group" aria-labelledby="nLabel">
+          <button type="button" id="nLess" aria-label="한 명 줄이기">−</button>
+          <output id="nNow">2명</output>
+          <button type="button" id="nMore" aria-label="한 명 늘리기">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <h2>식당 찾기</h2>
+      <fieldset class="field"><legend>먹고 싶은 것</legend><div class="picks" id="fFood"></div></fieldset>
+      <fieldset class="field"><legend>한 사람 예산</legend><div class="picks" id="fMoney"></div></fieldset>
+      <label>피클에게 전할 말<input type="text" id="fMemo" maxlength="60" autocomplete="off" placeholder="예: 조용한 곳, 해산물 빼고"></label>
+      <a class="ask" href="prompt:모일역 미니앱의 모임 정보를 읽고, 정한 동네에서 모두 같이 먹기 좋은 식당 3곳을 골라 표로 보여 줘. 예약이나 전화는 아직 하지 마.">피클에게 식당 3곳 부탁하기</a>
+      <label>마음에 든 식당<input type="text" id="fPlace" maxlength="40" autocomplete="off" placeholder="피클이 알려 준 식당 이름"></label>
+    </div>
+
+    <div class="step">
+      <h2>단체 예약</h2>
+      <a class="ask" id="book" href="prompt:모일역 미니앱의 모임 정보를 읽고, 고른 식당에 단체 예약이 되는지 알아봐 줘. 전화와 예약은 하기 전에 나에게 먼저 확인해 줘.">피클에게 단체 예약 부탁하기</a>
+      <p class="hint" id="bookHint">전화하기 전에 먼저 물어봐 달라고 적어 두었어요.</p>
+    </div>
+
+    <div class="step">
+      <h2>모이는 날</h2>
+      <a class="ask" href="prompt:모일역 미니앱의 모임 정보를 읽고, 단톡방에 보낼 초대 글을 짧게 써 줘. 발송은 하기 전에 나에게 먼저 확인해 줘.">피클에게 초대 글 부탁하기</a>
+      <a class="ask" href="prompt:모일역 미니앱의 모임 정보를 읽고, 사람마다 출발역에서 모일 역까지 가는 길과 시간을 지금 기준으로 찾아 표로 보여 줘.">피클에게 지금 길 찾아 달라고 하기</a>
+      <button type="button" id="went" class="btn wide">다녀왔어요, 다음엔 이 동네 빼기</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <details>
+    <summary>시간 계산과 자료 출처</summary>
+    <p>수도권 전철 24개 노선, 653개 역을 담았어요. 사람마다 제일 빠른 길을 구한 뒤, 제일 오래 걸리는 사람의 시간이 짧은 동네부터 골라요. 비슷하면 모두의 평균이 짧은 쪽이에요.</p>
+    <p>1~9호선 역 사이 시간과 갈아타는 걷기 시간: 서울교통공사와 행정안전부가 공공누리 제1유형으로 개방한 서울 도시철도 열차운행시각표, 역간거리 및 소요시간, 환승역거리 소요시간 정보, 전국도시철도역사정보와 노선정보 표준데이터를 이용했어요. 역 사이 시간은 이 자료를 바꾼 공개 저장소 minseok852/subway-etl의 값을 다듬은 것이에요. 공개된 걷기 시간이 없는 곳은 3분 30초로 어림했어요.</p>
+    <p>그 밖의 노선: 역 사이 거리로 나눈 뒤 인천교통공사, 김포시, 공항철도, 국토교통부, 서울시, 한국철도공사가 공개한 시간에 맞췄어요. 서해선, 의정부경전철, 에버라인은 거리로만 어림했어요.</p>
+    <p>동네 88곳: 서울 열린데이터광장의 시간대별 승하차 인원(2026년 7월)에서 밤에 타는 사람이 많은 역을 참고해 골랐어요.</p>
+    <p>급행은 9호선만 넣었어요. 위례선 트램, 문산~임진강 셔틀, 청량리로 몇 번만 가는 열차는 넣지 않았어요. 2026년 12월 23일에 만들었고, 노선이나 시각표가 바뀌면 달라져요.</p>
+  </details>
+  <button type="button" id="wipe" class="btn plain">저장한 것 모두 지우기</button>
+  <p>피클에게 가는 버튼이 안 눌리면 피클 앱에서 열어 주세요. 이 앱은 Pickle, Inc.가 만든 앱이 아니에요.</p>
+</footer>
+
+<dialog id="picker" class="sheet" aria-labelledby="pickerTitle">
+  <div class="sheet-head"><h2 id="pickerTitle">출발역 찾기</h2><button type="button" class="btn plain" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <label>별명<input type="text" id="nick" maxlength="8" autocomplete="off" placeholder="실명 말고 별명"></label>
+    <label>역 이름<input type="text" id="query" maxlength="14" autocomplete="off" enterkeyhint="search" placeholder="예: 신림, ㅅㄹ"></label>
+    <p id="found" class="hint" role="status"></p>
+    <ul id="hits" class="hits"></ul>
+  </div>
+  <div class="sheet-foot" id="editActs" hidden>
+    <button type="button" id="saveNick" class="btn">별명 저장</button>
+    <button type="button" id="dropOne" class="btn plain">이 사람 빼기</button>
+  </div>
+  <p class="toast" role="status" aria-live="polite"></p>
+</dialog>
+
+<dialog id="groups" class="sheet" aria-labelledby="groupsTitle">
+  <div class="sheet-head"><h2 id="groupsTitle">저장한 모임</h2><button type="button" class="btn plain" data-close>닫기</button></div>
+  <div class="sheet-body">
+    <form id="saveForm" hidden>
+      <label>모임 이름<input type="text" id="groupName" maxlength="12" autocomplete="off" placeholder="예: 동아리, 고등학교 친구"></label>
+      <button type="submit" class="btn fill">지금 멤버로 저장</button>
+    </form>
+    <p id="groupsEmpty" class="hint">아직 저장한 모임이 없어요. 출발역을 두 개 이상 고른 뒤 ‘이 모임 저장’을 누르면 여기에 모여요.</p>
+    <ul id="groupList" class="grouplist"></ul>
+  </div>
+  <p class="toast" role="status" aria-live="polite"></p>
+</dialog>
+
+<dialog id="sure" class="sheet small" aria-labelledby="sureText">
+  <div class="sheet-body"><p id="sureText"></p></div>
+  <div class="sheet-foot">
+    <button type="button" id="sureNo" class="btn" autofocus>그대로 두기</button>
+    <button type="button" id="sureYes" class="btn danger">지우기</button>
+  </div>
+</dialog>
+
+<p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+<script src="route.js"></script>
+<script src="rail1.js"></script>
+<script src="rail2.js"></script>
+<script src="swap.js"></script>
+<script src="spots.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
