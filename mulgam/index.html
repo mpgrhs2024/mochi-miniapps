@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E6E3DC">
+<meta name="description" content="잠깐 본 색을 물감 방울로 똑같이 섞어, 하루 한 장 그림일기를 완성하는 게임">
+<title>물감 한 방울</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button type="button" id="btn-back" class="icon" aria-label="그만하고 첫 화면으로" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+  <h1 id="title">물감 한 방울</h1>
+  <ol id="steps" aria-label="차례" hidden></ol>
+  <div class="tools">
+    <button type="button" id="btn-sound" class="icon" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button type="button" id="btn-set" class="icon" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </div>
+</header>
+
+<main id="app" data-screen="home">
+  <div class="sheet" id="sheet">
+    <p id="date" class="date"></p>
+    <div class="paper">
+      <canvas id="stage" role="img" aria-label=""></canvas>
+      <button type="button" id="start" class="drop" hidden><span class="drop-body"><b id="start-text">눌러서 시작</b></span></button>
+      <p id="where" class="where" hidden></p>
+      <p id="cue" class="cue" hidden><b id="cue-name"></b><span id="cue-text"></span></p>
+      <p id="timer" class="timer" hidden><i id="timer-bar"></i><b id="timer-num"></b></p>
+      <span class="tag" id="tag-a" hidden></span><span class="tag" id="tag-b" hidden></span><span class="tag" id="tag-c" hidden></span>
+      <em id="stamp" class="stamp" hidden><b id="stamp-top"></b><span id="stamp-num"></span></em>
+      <button type="button" id="peek" class="peek" aria-label="누르고 있으면 원래 색" title="누르고 있으면 원래 색" hidden>원래 색<br>보기</button>
+      <p id="soon" class="soon" hidden>내일 그림<b id="soon-name"></b></p>
+    </div>
+    <div id="grid" class="grid" hidden></div>
+  </div>
+
+  <section id="home" class="panel" aria-label="첫 화면">
+    <p class="line">잠깐 본 색, 그대로 만들 수 있나요?</p>
+    <p class="hint">잠깐 보여 주는 색을 물감을 섞어 똑같이 만들어요.<br>다섯 곳을 칠하면 오늘 그림일기가 완성돼요.</p>
+  </section>
+
+  <section id="play" class="panel" aria-label="물감 섞기" hidden>
+    <p id="say" class="line" role="status"></p>
+    <div id="slots" class="slots" role="group" aria-label="떨어뜨린 방울"></div>
+    <div id="wells" class="wells" role="group" aria-label="물감">
+      <button type="button" class="well" data-paint="0"><i></i><span>빨강</span></button>
+      <button type="button" class="well" data-paint="1"><i></i><span>노랑</span></button>
+      <button type="button" class="well" data-paint="2"><i></i><span>파랑</span></button>
+      <button type="button" class="well" data-paint="3"><i></i><span>하양</span></button>
+      <button type="button" class="well" data-paint="4"><i></i><span>검정</span></button>
+    </div>
+    <div id="compare" class="compare" hidden></div>
+    <button type="button" id="next" class="button main"></button>
+  </section>
+
+  <section id="done" class="panel" aria-label="그림일기" hidden>
+    <p id="done-line" class="line"></p>
+    <p id="done-more" class="hint"></p>
+    <div class="row"><button type="button" id="make-card" class="button main">그림일기 저장</button><button type="button" id="make-letter" class="button">글로 자랑하기</button></div>
+    <button type="button" id="again" class="button" hidden></button>
+  </section>
+
+  <nav id="menu" class="row" aria-label="다른 놀이">
+    <button type="button" id="go-book" class="button"><span>연습장</span><small>한 장 더</small></button>
+    <button type="button" id="go-pair" class="button"><span>짝꿍이랑</span><small>둘이 겨루기</small></button>
+    <button type="button" id="go-log" class="button"><span>일기장</span><small id="log-new">모은 그림</small></button>
+  </nav>
+  <p id="lost" class="hint" hidden>이 기기에는 기록이 남지 않아요. 게임은 그대로 할 수 있어요.</p>
+</main>
+
+<dialog id="dlg-book" aria-labelledby="book-title">
+  <div class="dlg-top"><h2 id="book-title">연습장</h2><button type="button" class="close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>같은 쪽을 펴면 친구도 똑같은 문제를 받아요. 연습장 그림은 일기장에 남지 않아요.</p>
+  <button type="button" id="book-keep" class="button main" hidden></button>
+  <button type="button" id="book-any" class="button main">아무 쪽이나 펴기</button>
+  <form id="book-form" class="row"><label for="book-no" class="sr">쪽 번호</label><input id="book-no" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="1~9999"><button type="submit" class="button">펴기</button></form>
+  <p id="book-note" class="note" role="status"></p>
+</dialog>
+
+<dialog id="dlg-pair" aria-labelledby="pair-title">
+  <div class="dlg-top"><h2 id="pair-title">짝꿍이랑</h2><button type="button" class="close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>휴대폰 하나로 둘이 겨뤄요. 색은 함께 한 번만 보고, 한 사람씩 번갈아 섞어요. 섞는 동안 짝꿍은 보지 않기!</p>
+  <p class="note">왼쪽 사람은 토끼, 오른쪽 사람은 거북이예요.</p>
+  <button type="button" id="pair-go" class="button main">둘이 시작하기</button>
+</dialog>
+
+<dialog id="dlg-turn" class="turn" aria-labelledby="turn-title">
+  <h2 id="turn-title"></h2>
+  <p id="turn-text"></p>
+  <button type="button" id="turn-go" class="button main"></button>
+</dialog>
+
+<dialog id="dlg-log" aria-labelledby="log-title">
+  <div class="dlg-top"><h2 id="log-title">일기장</h2><button type="button" class="close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="tabs" role="group" aria-label="일기장 갈피"><button type="button" data-tab="days" aria-pressed="true">지난 일기</button><button type="button" data-tab="dex" aria-pressed="false">엉뚱 도감</button><button type="button" data-tab="eye" aria-pressed="false">눈 성적표</button></div>
+  <div id="tab-days" class="days"></div>
+  <div id="tab-dex" hidden></div>
+  <div id="tab-eye" hidden>
+    <div id="eye-body"></div>
+    <div id="eye-help" class="help"><a id="eye-ask" class="button" href="prompt:물감 한 방울 미니앱에 저장된 mulgam:now에서 내 눈 성적표를 읽고, 내가 색을 어떻게 다르게 기억하는지 쉽고 재미있게 풀어서 여기에 보여 줘">피클에게 풀이 부탁하기</a>
+    <p class="note">피클 앱에서 열었을 때만 돼요.</p></div>
+    <p id="eye-note" class="note">재미로 보는 성적표이고 시력 검사가 아니에요.</p>
+  </div>
+</dialog>
+
+<dialog id="dlg-card" aria-labelledby="card-title">
+  <div class="dlg-top"><h2 id="card-title">그림일기</h2><button type="button" class="close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="weather" role="group" aria-label="날씨"><span>날씨</span><button type="button" data-sky="0">맑음</button><button type="button" data-sky="1">흐림</button><button type="button" data-sky="2">비</button><button type="button" data-sky="3">눈</button><button type="button" data-sky="4">바람</button></div>
+  <img id="card-img" width="1080" height="1350" alt="">
+  <div class="row"><a id="card-save" class="button main" download="mulgam.png">그림 저장</a><button type="button" id="card-share" class="button" hidden>보내기</button></div>
+  <p class="note" id="card-note" role="status"></p>
+</dialog>
+
+<dialog id="dlg-letter" aria-labelledby="letter-title">
+  <div class="dlg-top"><h2 id="letter-title">글로 자랑하기</h2><button type="button" class="close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label for="letter" class="sr">보낼 글</label>
+  <textarea id="letter" rows="9" readonly></textarea>
+  <div class="row"><button type="button" id="letter-copy" class="button main">글 복사</button><button type="button" id="letter-share" class="button" hidden>보내기</button></div>
+  <p class="note" id="letter-note" role="status"></p>
+  <div id="letter-ask" class="help">
+  <a class="button" href="prompt:물감 한 방울 미니앱에 저장된 mulgam:now를 읽고, 내 그림일기를 친구에게 자랑하는 짧은 글로 바꿔 줘. 보내지는 말고 여기에 보여 줘">피클에게 자랑 글 부탁하기</a>
+  <a class="button" href="prompt:물감 한 방울 미니앱에 저장된 mulgam:now를 읽고, 같은 그림으로 겨루자는 단톡방 도전장을 써 줘. 보내지는 말고 여기에 보여 줘">피클에게 도전장 부탁하기</a>
+  <p class="note">아래쪽 두 단추는 피클 앱에서 열었을 때만 돼요.</p>
+  </div>
+</dialog>
+
+<dialog id="dlg-set" aria-labelledby="set-title">
+  <div class="dlg-top"><h2 id="set-title">설정</h2><button type="button" class="close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button type="button" id="set-sound" class="switch" role="switch" aria-checked="true"><span>소리</span><i></i></button>
+  <button type="button" id="set-ink" class="switch" role="switch" aria-checked="false"><span>수묵화로 하기<small>하양과 검정만 써요. 색을 구별하기 어려울 때 켜세요.</small></span><i></i></button>
+  <details><summary>하는 법</summary><ol class="how"><li>그림 한 곳의 색을 몇 초 보여 줘요. 잘 봐 두세요.</li><li>색이 씻겨 나가면 물감을 눌러 방울을 떨어뜨려요. 놓은 방울을 누르면 빠져요.</li><li>방울 수는 정해져 있어요. 처음엔 두 방울, 마지막엔 여섯 방울이에요.</li><li>하양이 가장 힘이 세요. 한 방울만 넣어도 색이 확 밝아져요.</li><li>원래와 같은 방울 수만큼 점수를 받아요. 모두 스무 방울이에요.</li></ol></details>
+  <a class="button" href="prompt:매일 아침 8시에 물감 한 방울에서 오늘의 그림일기를 칠하라고 알려 주는 예약한 작업을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘">아침마다 알려 달라고 하기</a>
+  <p class="note">알림은 피클의 예약한 작업이 보내요. 피클 앱에서 열었을 때만 되고, 보낼 때마다 사용량을 써요. 한도에 닿은 날은 건너뛸 수 있어요.</p>
+  <button type="button" id="set-wipe" class="button quiet">기록 모두 지우기</button>
+  <p id="version" class="note">물감 한 방울 v1</p>
+</dialog>
+
+<dialog id="dlg-ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
+  <div class="row"><button type="button" class="button" data-close>그대로 두기</button><button type="button" id="ask-yes" class="button main"></button></div>
+</dialog>
+
+<script src="mix.js"></script>
+<script src="words.js"></script>
+<script src="talk.js"></script>
+<script src="save.js"></script>
+<script src="draw.js"></script>
+<script src="pics1.js"></script>
+<script src="pics2.js"></script>
+<script src="pics3.js"></script>
+<script src="sound.js"></script>
+<script src="stage.js"></script>
+<script src="game.js"></script>
+<script src="card.js"></script>
+<script src="ui.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
