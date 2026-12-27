@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>한 탕 한 마리</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- prompt: 링크 세 개의 문장은 이 파일에 적힌 그대로 둔다. script로 만들거나 바꾸지 않는다. -->
+<svg class="icons" aria-hidden="true" focusable="false">
+  <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></symbol>
+  <symbol id="i-letter" viewBox="0 0 24 24"><path d="M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3.5h12.5v17H6zM6 8H4M6 12H4M6 16H4"/><circle cx="12.4" cy="12" r="3.4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.6"/><circle cx="10" cy="16" r="2.6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4.5 10H14a5.5 5.5 0 010 11h-3"/></symbol>
+  <symbol id="i-tip" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4.5 4v-4H4zM12 8v3.4M12 13.4v.1"/></symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24"><path d="M4 9h16l-2 10.5H6zM8 5.5c1.4-1.6 2.6-1.6 4 0s2.6 1.6 4 0"/></symbol>
+  <symbol id="i-rule" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7 4.5 3.5 4.8v13.4c3.5-.3 6.5 0 8.5 1.7 2-1.7 5-2 8.5-1.7V4.8C17 4.5 14 4.8 12 6.5zM12 6.5V19.5"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 11-2.4-5.5M19.8 3.5v4.3h-4.3"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3.5 4.5h17v15h-17zM4 16.5l5-5 4 4 2.5-2.5 4.5 4.5"/><circle cx="15.5" cy="9" r="1.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
+</svg>
+
+<main>
+  <header class="top">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="bar">
+      <h1 class="sign"><span class="name">한 탕 한 마리</span> <span class="what" id="what"></span></h1>
+      <nav class="tags" aria-label="메뉴">
+        <button type="button" id="openStages"><svg><use href="#i-stairs"/></svg>단계</button>
+        <button type="button" id="openDare"><svg><use href="#i-letter"/></svg>도전장</button>
+        <button type="button" id="openBook"><svg><use href="#i-book"/></svg>도장판</button>
+        <button type="button" id="openSetup"><svg><use href="#i-set"/></svg>설정</button>
+      </nav>
+    </div>
+    <p class="clock" id="clock" role="timer" aria-live="off">0:00</p>
+  </header>
+
+  <section class="floor" aria-label="온천탕">
+    <div class="yard" id="yard">
+      <canvas id="bath" aria-hidden="true"></canvas>
+      <canvas id="glint1" class="glint" aria-hidden="true"></canvas>
+      <canvas id="glint2" class="glint" aria-hidden="true"></canvas>
+      <canvas id="pool" aria-hidden="true"></canvas>
+      <div class="cells" id="cells" role="group" aria-label="탕마다 수달 한 마리를 앉히는 판"></div>
+      <button type="button" class="wipe" id="wipe" hidden><span class="go" id="wipeGo">시작하기</span><span class="sub" id="wipeSub"></span></button>
+      <button type="button" class="easy" id="easy" hidden>처음이면 쉬운 단계부터</button>
+    </div>
+  </section>
+
+  <section class="hand" aria-label="도구">
+    <p class="say" id="say" role="status"></p>
+    <div class="tools" id="tools">
+      <button type="button" id="undo"><svg><use href="#i-back"/></svg>되돌리기</button>
+      <button type="button" id="hint"><svg><use href="#i-tip"/></svg><span id="hintWord">귀띔</span></button>
+      <button type="button" id="empty"><svg><use id="emptyIcon" href="#i-empty"/></svg><span id="emptyWord">다 지우기</span></button>
+      <button type="button" id="openRule"><svg><use href="#i-rule"/></svg>규칙</button>
+    </div>
+    <div class="tools" id="after" hidden>
+      <button type="button" id="again"><svg><use href="#i-again"/></svg>다시 하기</button>
+      <button type="button" id="sendDare"><svg><use href="#i-letter"/></svg>도전장</button>
+      <button type="button" id="sendCard"><svg><use href="#i-photo"/></svg>문제 그림</button>
+      <button type="button" class="main" id="next"><svg><use href="#i-next"/></svg><span id="nextWord">단계 풀기</span></button>
+    </div>
+  </section>
+</main>
+
+<dialog id="done" aria-labelledby="doneTitle">
+  <h2 id="doneTitle">만석!</h2>
+  <canvas id="crowd" aria-hidden="true"></canvas>
+  <p class="big" id="doneTime"></p>
+  <ul class="news" id="doneNews"></ul>
+  <button type="button" class="wide main" id="doneDare">친구에게 도전장 보내기</button>
+  <div class="pair" id="donePair">
+    <button type="button" id="doneCard">문제 그림 보내기</button>
+    <button type="button" id="doneNext">단계 풀러 가기</button>
+  </div>
+  <button type="button" class="plain" data-close>판으로 돌아가기</button>
+</dialog>
+
+<dialog id="stages" aria-labelledby="stagesTitle">
+  <div class="head"><h2 id="stagesTitle">단계</h2><button type="button" class="shut" data-close>닫기</button></div>
+  <button type="button" class="wide main" id="goToday">오늘의 판으로 가기</button>
+  <p class="note">숫자 아래는 물 온도예요. 뜨거울수록 어려워요. 앞 온천에서 6판을 풀면 다음 온천이 열려요.</p>
+  <div id="places"></div>
+</dialog>
+
+<dialog id="dare" aria-labelledby="dareTitle">
+  <div class="head"><h2 id="dareTitle">도전장</h2><button type="button" class="shut" data-close>닫기</button></div>
+  <section id="mine">
+    <h3>내 기록 보내기</h3>
+    <p class="note" id="mineNone">판을 하나 풀면 내 기록이 암호 두 문장으로 바뀌어요. 친구가 그 글을 붙여 넣으면 두 수달이 나란히 겨뤄요.</p>
+    <div id="mineSome" hidden>
+      <p class="note" id="mineWho">피클을 쓰는 친구에게는 이 글을, 안 쓰는 친구에게는 문제 그림을 보내 보세요.</p>
+      <textarea id="mineText" rows="6" readonly aria-label="친구에게 보낼 도전장"></textarea>
+      <div class="pair"><button type="button" class="main" id="copyMine">글 복사하기</button><button type="button" id="dareCard">문제 그림 보내기</button></div>
+      <p class="note" id="copyNote" role="status"></p>
+      <a class="link" id="askLetter" href="prompt:한 탕 한 마리 미니앱의 방금 기록을 읽고 친구에게 보낼 짧은 글을 써 줘. 도전장 두 문장은 글자 그대로 넣고, 앱의 도전장 칸에 붙여 넣으라고 적어 줘. 보내지는 말고 여기에 보여 줘.">친구에게 보낼 글을 피클이 써 주기</a>
+    </div>
+  </section>
+  <section>
+    <h3>받은 도전장으로 겨루기</h3>
+    <textarea id="theirText" rows="3" aria-label="받은 도전장 글" placeholder="받은 글을 통째로 붙여 넣어 주세요"></textarea>
+    <button type="button" class="wide" id="readTheirs">도전장 열기</button>
+    <p class="note" id="theirNote" role="status"></p>
+    <button type="button" class="wide main" id="race" hidden>이 기록과 겨루기</button>
+  </section>
+  <section>
+    <h3>피클과 대결</h3>
+    <p class="note" id="pickleNote"></p>
+    <div id="pickleSome" hidden>
+      <a class="link strong" id="askSolve" href="prompt:한 탕 한 마리 미니앱의 지금 판을 읽고, code는 쓰지 말고 생각만으로 풀어 줘. 답은 가로 첫째 줄부터 수달이 앉는 칸 번호만 차례로 알려 줘.">이 판을 피클에게 풀게 하기</a>
+      <details id="handed"><summary>피클이 읽는 글 보기</summary><p class="note">답은 들어 있지 않아요. 위 단추가 안 눌리면 이 글을 복사해 피클에게 보여 주세요.</p><pre id="handedText"></pre></details>
+    </div>
+    <p class="note">보기 전용 화면에서는 피클에게 부탁하는 단추가 눌리지 않을 수 있어요. 피클 앱에서 열어 주세요.</p>
+  </section>
+  <section id="checkSome" hidden>
+    <h3>답 채점하기</h3>
+    <label class="note" id="checkNote" for="pickleText"></label>
+    <input id="pickleText" type="text" inputmode="text" autocomplete="off" placeholder="3 5 1 4 2">
+    <div class="pair"><button type="button" id="judge">피클 답 채점</button><button type="button" id="judgeFriend">친구 답 채점</button></div>
+    <canvas id="pickleBoard" hidden aria-hidden="true"></canvas>
+    <p class="verdict" id="verdict" role="status"></p>
+  </section>
+</dialog>
+
+<dialog id="book" aria-labelledby="bookTitle">
+  <div class="head"><h2 id="bookTitle">도장판</h2><button type="button" class="shut" data-close>닫기</button></div>
+  <section>
+    <h3 id="stampWord">도장</h3>
+    <div class="month"><button type="button" id="before" aria-label="지난달">‹</button><strong id="monthWord"></strong><button type="button" id="after2" aria-label="다음 달">›</button></div>
+    <div class="days" id="days"></div>
+    <p class="note">날짜를 누르면 그날의 판을 할 수 있어요. 빨간 도장은 그날 바로 푼 판이에요.</p>
+  </section>
+  <section>
+    <h3 id="guestWord">손님</h3>
+    <p class="note" id="guestTell" role="status">손님을 누르면 이야기를 들려줘요.</p>
+    <div class="guests" id="guests"></div>
+  </section>
+</dialog>
+
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="head"><h2 id="setupTitle">설정</h2><button type="button" class="shut" data-close>닫기</button></div>
+  <div class="switches" id="switches"></div>
+  <div class="pair"><button type="button" id="setupRule">규칙 보기</button><button type="button" id="lessons">연습 다시 하기</button></div>
+  <a class="link" id="askRemind" href="prompt:매일 저녁 8시에 한 탕 한 마리 오늘의 판이 열려 있다고 알려 주는 예약한 작업을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 하기</a>
+  <p class="note">알림은 피클의 예약한 작업이 보내요. 실행할 때마다 피클 사용량을 쓰고, 그날 한도에 닿으면 새벽 4시까지 건너뛰어요.</p>
+  <p class="note">기록은 이 미니앱 안에 남아요. 스토어에서 받지 않고 써 보기만 하면 나중에 지워질 수 있어요. 광고도 결제도 없어요.</p>
+</dialog>
+
+<dialog id="rule" aria-labelledby="ruleTitle">
+  <div class="head"><h2 id="ruleTitle">규칙은 세 가지</h2><button type="button" class="shut" data-close>닫기</button></div>
+  <ol class="rules">
+    <li><canvas id="rule1" aria-hidden="true"></canvas><div><strong>탕마다 한 마리</strong><p>같은 색 물은 한 탕이에요. 탕마다 수달이 꼭 한 마리 앉아요.</p></div></li>
+    <li><canvas id="rule2" aria-hidden="true"></canvas><div><strong>한 줄에 한 마리</strong><p>가로줄마다, 세로줄마다 한 마리씩. 눈이 마주치면 민망하대요.</p></div></li>
+    <li><canvas id="rule3" aria-hidden="true"></canvas><div><strong>맞닿으면 안 돼요</strong><p>대각선으로 붙어도 물이 튀어요. 한 칸 떨어진 대각선은 괜찮아요.</p></div></li>
+  </ol>
+  <h3>손으로 하는 일</h3>
+  <ul class="ways">
+    <li><b>빈 칸을 톡</b> 막음돌을 놓아요. 여기는 아니라는 표시예요.</li>
+    <li><b>한 번 더 톡</b> 수달이 앉아요. 또 누르면 나가요.</li>
+    <li><b>손가락으로 긋기</b> 막음돌을 한꺼번에 놓거나 치워요.</li>
+  </ul>
+  <p class="note">모든 판은 답이 하나이고, 찍지 않아도 풀려요.</p>
+</dialog>
+
+<dialog id="card" aria-labelledby="cardTitle">
+  <div class="head"><h2 id="cardTitle">문제 그림 보내기</h2><button type="button" class="shut" data-close>닫기</button></div>
+  <img id="cardImg" alt="">
+  <div class="pair"><a class="link strong" id="cardSave" download="hantang.png">그림 저장하기</a><button type="button" id="cardShare" hidden>바로 보내기</button></div>
+  <p class="note">답은 그림에 없어요. 친구가 칸 번호로 답하면 도전장 창에서 채점할 수 있어요. 저장이 안 되면 그림을 길게 눌러 저장해 주세요.</p>
+</dialog>
+
+<script src="logic.js"></script>
+<script src="boards.js"></script>
+<script src="days.js"></script>
+<script src="ink.js"></script>
+<script src="otter.js"></script>
+<script src="bath.js"></script>
+<script src="story.js"></script>
+<script src="say.js"></script>
+<script src="save.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="play.js"></script>
+<script src="card.js"></script>
+<script src="screen.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
