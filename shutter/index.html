@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>셔터 열어</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+<main id="app">
+  <header id="top">
+    <button id="b-help" class="ico" type="button" aria-label="노는 법"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.4q.3-2.7 2.9-2.7 2.7 0 2.7 2.4 0 1.7-1.7 2.5-1.1.6-1.1 2M12 17v.2"/></svg></button>
+    <button id="b-home" class="ico" type="button" aria-label="골목으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+    <p id="where"></p>
+    <p id="purse"></p>
+    <button id="b-sound" class="ico" type="button" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9q2 3 0 6M18.5 7q4 5 0 10"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+  </header>
+
+  <div id="stage"><canvas id="scene" role="img" aria-label="밤 골목"></canvas></div>
+
+  <section id="panel">
+    <div class="pane" data-pane="home">
+      <button id="b-lap" class="go tall" type="button"><b id="lap-name">골목 한 바퀴</b><small id="lap-note"></small></button>
+      <div class="row">
+        <button id="b-day" class="tall" type="button"><b>오늘의 창고</b><small id="day-note"></small></button>
+        <button id="b-duel" class="tall" type="button"><b>몰래 입찰</b><small>친구와 같은 창고</small></button>
+      </div>
+      <div class="row">
+        <button id="b-dex" type="button">도감 <span id="dex-count"></span></button>
+        <button id="b-log" type="button">기록</button>
+        <button id="b-set" type="button">설정</button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="front" hidden>
+      <p id="story"></p>
+      <p id="tip" class="tip"></p>
+      <button id="b-up" class="go tall" type="button"><b>셔터 올리기</b></button>
+    </div>
+
+    <div class="pane" data-pane="peek bid seal" hidden>
+      <div id="memo" role="list" aria-label="메모"></div>
+      <p id="note" aria-live="polite"></p>
+      <div id="battery" aria-hidden="true"><span><i></i></span><b></b></div>
+    </div>
+
+    <div class="pane" data-pane="bid" hidden>
+      <div id="bids" class="row">
+        <button id="b-quit" type="button"><b>그만두기</b><small>구경만</small></button>
+        <button id="b-jump" type="button"><b>성큼 세 칸</b><small id="jump-price"></small></button>
+        <button id="b-bid" class="go" type="button"><b id="bid-word">한 칸 더</b><small id="bid-price"></small></button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="open" hidden>
+      <p class="line"><canvas id="open-face" class="face" hidden></canvas><span id="open-who"></span><b id="open-price"></b></p>
+      <div id="meter" aria-hidden="true"><i></i><em>본전</em></div>
+      <p class="line main"><span>지금까지</span><b id="open-sum"></b></p>
+      <p id="open-last" aria-live="polite"></p>
+    </div>
+
+    <div class="pane" data-pane="sum" hidden>
+      <div class="who"><canvas id="sum-face" class="face" hidden></canvas><h2 id="sum-head"></h2></div>
+      <p id="sum-sub"></p>
+      <p id="sum-tip" class="tip"></p>
+      <p id="sum-chips" class="chips"></p>
+      <div class="row">
+        <button id="b-card" type="button">자랑하기</button>
+        <button id="b-next" class="go" type="button"></button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="lap" hidden>
+      <h2 id="lap-head"></h2>
+      <p id="lap-sub"></p>
+      <ol id="lap-rows"></ol>
+      <div class="row">
+        <button id="b-lap-card" type="button">자랑하기</button>
+        <button id="b-again" class="go" type="button">한 바퀴 더</button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="seal" hidden>
+      <output id="seal-price" for="seal-range"></output>
+      <div class="dial">
+        <button id="b-less" type="button" aria-label="값 내리기">−</button>
+        <input id="seal-range" type="range" min="0" max="105" step="1" aria-label="적을 값">
+        <button id="b-more" type="button" aria-label="값 올리기">+</button>
+      </div>
+      <button id="b-seal" class="go" type="button"><b>이 값으로 적기</b></button>
+    </div>
+
+    <div class="pane" data-pane="code" hidden>
+      <h2 id="code-head"></h2>
+      <p id="code-words"></p>
+      <p id="code-sub" class="tip"></p>
+      <div class="row">
+        <button id="b-code-done" type="button">골목으로</button>
+        <button id="b-code-send" class="go" type="button">친구에게 보내기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="d-dex" aria-labelledby="dex-title">
+  <div class="cap"><h2 id="dex-title">도감</h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <div class="tabs" role="tablist"><button id="t-goods" type="button" role="tab" aria-selected="true">물건 48</button><button id="t-folks" type="button" role="tab" aria-selected="false">단골 손님</button></div>
+  <div id="dex-list"></div>
+</dialog>
+
+<dialog id="d-item" aria-labelledby="item-name">
+  <div class="cap"><h2 id="item-name"></h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <div id="item-body"></div>
+  <p class="fine">값은 모두 게임에서 지어낸 값이에요. 실제 시세가 아니에요.</p>
+  <a id="ask-item" class="ask" href="prompt:셔터 열어 미니앱에 저장된 shut:물건 값을 읽고, 그 물건의 실제 이야기와 요즘 중고 시세를 출처와 함께 찾아 줘.">피클에게 진짜 이야기와 시세 물어보기</a>
+</dialog>
+
+<dialog id="d-log" aria-labelledby="log-title">
+  <div class="cap"><h2 id="log-title">기록</h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <div id="log-body"></div>
+</dialog>
+
+<dialog id="d-duel" aria-labelledby="duel-title">
+  <div class="cap"><h2 id="duel-title">몰래 입찰</h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <ol class="how">
+    <li>창고를 훔쳐보고 값을 몰래 적으면 <b>도전장 낱말 네 개</b>가 나와요. 친구에게 보내요.</li>
+    <li>친구가 그 낱말을 넣으면 같은 창고를 보고 값을 적어요. 그러면 <b>답장 낱말 다섯 개</b>가 나와요.</li>
+    <li>답장을 여기에 넣으면 창고가 열려요. 많이 적은 사람이 사고, 남기면 이겨요. 손해면 져요.</li>
+  </ol>
+  <button id="b-dare" class="go" type="button">도전장 만들기</button>
+  <p id="duel-mine" class="tip"></p>
+  <label for="duel-text">친구가 보낸 낱말이 있나요?</label>
+  <textarea id="duel-text" rows="3" placeholder="받은 글을 통째로 붙여 넣어도 돼요" autocomplete="off" spellcheck="false"></textarea>
+  <p id="duel-say" role="status"></p>
+  <button id="b-read" type="button">낱말 읽기</button>
+</dialog>
+
+<dialog id="d-help" aria-labelledby="help-title">
+  <div class="cap"><h2 id="help-title">노는 법</h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <ol class="how">
+    <li><b>훔쳐보기.</b> 손전등으로 6초 동안 봐요. 한곳을 오래 비추면 자세히 보여요. 같은 물건도 단서에 따라 값이 크게 달라요.</li>
+    <li><b>값 부르기.</b> 셋과 겨뤄요. 아무도 더 안 부르면 셋을 세고 낙찰이에요. 비싸면 그만둬도 돼요. 안 사도 셔터는 열려요.</li>
+    <li><b>정산.</b> 물건을 다 판 값에서 산 값을 뺀 만큼 남아요. 산 값을 넘기면 본전 도장이 찍혀요.</li>
+    <li><b>도감.</b> 한 번 본 물건은 값이 적혀서 다음부터 메모에 보여요. 창고마다 조금씩 싸거나 비싸요.</li>
+    <li><b>상자와 보자기.</b> 상자 글씨는 네 번에 세 번쯤 맞아요. 보자기는 위로 삐죽 나온 데를 보세요.</li>
+    <li><b>손님.</b> 저마다 잘 아는 물건과 버릇이 달라요. 세 번 만나면 도감에 버릇이 적혀요.</li>
+    <li><b>오늘의 창고.</b> 누가 열어도 같은 창고예요. 막대 일곱 개는 물건 값을 싼 것부터 세운 거예요. 친구가 봐도 무엇이 나왔는지는 몰라요.</li>
+  </ol>
+</dialog>
+
+<dialog id="d-card" aria-labelledby="card-title">
+  <div class="cap"><h2 id="card-title">자랑하기</h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <img id="card-img" alt="결과를 담은 그림">
+  <p class="fine">그림을 길게 눌러 저장할 수도 있어요.</p>
+  <div class="row"><a id="card-save" class="btn" download="shutter.png">그림 저장</a><button id="card-share" type="button" hidden>그림 보내기</button></div>
+  <textarea id="card-text" rows="3" readonly aria-label="보낼 글"></textarea>
+  <button id="card-send" type="button" hidden>글 보내기</button>
+  <p id="card-hint" class="fine" hidden>글을 길게 눌러 복사해도 돼요. 친구도 셔터 열어를 열어야 낱말을 넣을 수 있어요.</p>
+  <a id="ask-brag" class="ask" href="prompt:셔터 열어 미니앱에 저장된 shut:방금 값을 읽고, 친구에게 보낼 짧고 재미있는 자랑 글 세 가지를 써 줘. 보내지는 말고 여기에 보여 줘.">피클에게 자랑 글 부탁하기</a>
+  <a id="ask-dare" class="ask" href="prompt:셔터 열어 미니앱에 저장된 shut:도전장 글을 읽고, 친구에게 보낼 메시지로 다듬어 줘. 보내기 전에 나에게 먼저 확인해 줘." hidden>피클에게 도전 메시지 다듬어 달라기</a>
+</dialog>
+
+<dialog id="d-set" aria-labelledby="set-title">
+  <div class="cap"><h2 id="set-title">설정</h2><button class="x" type="button" aria-label="닫기">✕</button></div>
+  <label class="check"><input id="s-sound" type="checkbox"> 소리</label>
+  <label class="check"><input id="s-slow" type="checkbox"> 천천히 <small>훔쳐보기 10초</small></label>
+  <label class="check"><input id="s-calm" type="checkbox"> 움직임 줄이기</label>
+  <fieldset id="s-look"><legend>화면 색</legend><label><input type="radio" name="look" value="자동"> 자동</label><label><input type="radio" name="look" value="밝게"> 밝게</label><label><input type="radio" name="look" value="어둡게"> 어둡게</label></fieldset>
+  <a id="ask-remind" class="ask" href="prompt:매일 저녁 8시에 셔터 열어의 오늘의 창고가 열렸다고 알려 주는 예약한 작업을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 저녁 알려 달라고 피클에게 부탁하기</a>
+  <p class="fine">알림은 피클의 예약한 작업이 보내요. 보낼 때마다 피클 사용량을 쓰고, 그날 한도에 닿으면 건너뛸 수 있어요.</p>
+  <p class="fine">돈과 물건 값은 게임에서 지어낸 거예요. 진짜 돈으로 바꿀 수 없고, 돈을 내는 곳도 없어요. 피클에게 부탁하는 단추는 피클 앱에서 열었을 때만 돼요.</p>
+  <button id="b-wipe" class="plain" type="button">기록 모두 지우기</button>
+</dialog>
+
+<script src="goods.js"></script>
+<script src="engine.js"></script>
+<script src="draw.js"></script>
+<script src="draw-shop.js"></script>
+<script src="draw-home.js"></script>
+<script src="draw-gran.js"></script>
+<script src="room.js"></script>
+<script src="cast.js"></script>
+<script src="store.js"></script>
+<script src="words.js"></script>
+<script src="stage.js"></script>
+<script src="card.js"></script>
+<script src="screen.js"></script>
+<script src="play.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
