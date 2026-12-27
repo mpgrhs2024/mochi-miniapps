@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>외울거리</title>
+<meta name="description" content="시험까지 남은 날에 맞춰 오늘 볼 카드를 정해 주는 암기장">
+<link rel="stylesheet" href="style.css">
+<!--
+코드 설명. 저장값은 localStorage에 있다.
+  시험 정보      oeul:now                  지금 고른 시험의 이름, 날, 날마다 볼 카드 수, 틀린 카드, 카드 쓰는 법
+  시험           oeul:exam:1 ~ exam:6      {"시험", "시험 날", "시험 시각", "카드 수"}
+  카드           oeul:cards:시험:묶음       [{"번호", "문제", "답", "쪽", "맞음", "틀림", ...}] 한 묶음에 50장까지
+oeul:now에 적는 부탁(카드 쓰는 법, 날마다 알릴 때)은 화면에도 그대로 보여 준다.
+prompt: 링크 네 개의 문장은 스크립트로 바꾸지 않는다. 120자를 넘으면 등록할 때 지워지므로 115자 이하로 쓴다.
+-->
+</head>
+<body>
+<div class="paper">
+<header class="mast">
+  <div class="top">
+    <h1>외울거리</h1>
+    <p id="date"></p>
+    <button type="button" class="text" id="openExams">내 시험</button>
+  </div>
+  <div class="title">
+    <p class="dday" id="dday"></p>
+    <h2 class="subject" id="subject" tabindex="-1"></h2>
+    <p class="form" id="form"></p>
+  </div>
+</header>
+
+<main id="main" data-view="trial">
+  <div class="bar" id="bar" hidden>
+    <details class="plan" id="plan">
+      <summary id="planSum"><span class="plan-name">분량</span><span class="days" id="days"></span></summary>
+      <div class="plan-more">
+        <p id="planText"></p>
+        <table id="planTable">
+          <caption class="sr">날마다 볼 카드 수</caption>
+          <thead><tr><th scope="col">일</th><th scope="col">월</th><th scope="col">화</th><th scope="col">수</th><th scope="col">목</th><th scope="col">금</th><th scope="col">토</th></tr></thead>
+          <tbody id="planBody"></tbody>
+        </table>
+        <p class="hint" id="planHint">앞으로 모두 맞힌다고 치고 센 수예요. 틀리면 그 카드가 다시 나와서 늘고, 하루를 거르면 남은 날로 다시 나눠요.</p>
+      </div>
+    </details>
+    <div class="tools">
+      <button type="button" id="openAdd">카드 넣기</button>
+      <button type="button" id="openList">카드 보기</button>
+      <button type="button" id="openEdit">시험 고치기</button>
+    </div>
+  </div>
+
+  <p class="note" id="note" aria-live="assertive"></p>
+  <div class="note mail" id="mail" hidden>
+    <p>피클이 적어 둔 카드 글이 있어요.</p>
+    <button type="button" class="btn line" id="openMail">읽어 보기</button>
+  </div>
+
+  <section class="call" id="call" aria-labelledby="callTitle" hidden>
+    <h3 id="callTitle"></h3>
+    <p id="callText"></p>
+    <button type="button" class="btn wide" id="callGo"></button>
+  </section>
+
+  <div class="deck">
+    <p class="guide" id="guide"></p>
+    <ol class="col" id="colA"></ol>
+    <ol class="col" id="colB"></ol>
+    <div class="pager" id="pager" hidden>
+      <button type="button" class="btn line" id="prev">앞 쪽</button>
+      <p id="pageNo"></p>
+      <button type="button" class="btn line" id="next">다음 쪽</button>
+    </div>
+    <div class="side">
+      <section class="box" id="score" aria-labelledby="scoreTitle" hidden>
+        <h3 id="scoreTitle"><span>채점</span></h3>
+        <p class="big" id="scoreBig" tabindex="-1"></p>
+        <p id="scoreText"></p>
+        <div class="acts" id="scoreActs"></div>
+      </section>
+      <section class="empty" id="empty" hidden>
+        <h3 class="big" id="emptyBig"></h3>
+        <p id="emptyText"></p>
+        <div class="acts" id="emptyActs"></div>
+      </section>
+      <div class="more" id="more" hidden>
+        <button type="button" class="ask" id="openHour">틀린 카드만 빨리 보기</button>
+        <a class="ask" id="askQuiz" href="prompt:외울거리 미니앱의 시험 정보에서 틀린 카드를 읽고, 문제를 한 번에 하나씩 내 줘. 내가 답하면 맞았는지 알려 주고 다음 문제로 넘어가 줘.">피클에게 틀린 문제 내 달라고 하기</a>
+        <a class="ask" id="askRemind" href="prompt:외울거리 미니앱의 시험 정보를 읽고, 시험 전날까지 날마다 그날 볼 카드 수를 알려 주는 예약을 만들어 줘. 알릴 시각은 만들기 전에 나에게 먼저 확인해 줘.">피클에게 날마다 알려 달라고 하기</a>
+        <div id="remindHint">
+          <p class="hint">예약은 돌 때마다 피클 사용량을 쓰고, 그날 한도에 닿으면 새벽 4시까지 건너뛰어요.</p>
+          <details class="said"><summary>날마다 알릴 때 피클이 읽는 글</summary><p class="hint" id="remindText"></p></details>
+        </div>
+      </div>
+      <section class="intro" id="intro" hidden>
+        <h3>내 시험을 넣으면</h3>
+        <ul>
+          <li>시험까지 남은 날로 카드를 나눠, 오늘 볼 것만 이런 시험지로 내놓아요.</li>
+          <li>필기 사진이나 PDF는 피클이 카드로 써 줘요.</li>
+          <li>마지막 1시간에는 틀린 카드만 남겨요.</li>
+        </ul>
+        <button type="button" class="btn wide" id="introGo">내 시험 만들기</button>
+        <button type="button" class="btn line wide" id="introSample">맞춤법 30장으로 먼저 해 보기</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <h3>확인 사항</h3>
+  <ul>
+    <li id="footSource">맞춤법 정답은 국립국어원의 한글 맞춤법, 표준어 규정, 표준국어대사전에서 확인했어요.</li>
+    <li id="footCheck">피클이 쓴 카드도 틀릴 수 있어요. 카드 보기에서 자료와 견줘 보세요.</li>
+    <li>피클에게 가는 버튼이 안 눌리면 피클 앱에서 열어 주세요. 이 앱은 Pickle, Inc.가 만든 앱이 아니에요.</li>
+  </ul>
+</footer>
+</div>
+
+<p class="toast" id="toast" role="status"></p>
+
+<dialog class="sheet" id="exams" aria-labelledby="examsTitle">
+  <div class="sheet-head"><h2 id="examsTitle">내 시험</h2><button type="button" class="text" data-close="exams">닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="examsTitle">
+    <ul class="rows" id="examRows"></ul>
+    <p class="hint" id="examsFull" hidden>시험은 여섯 개까지 넣을 수 있어요. 끝난 시험을 지우면 새로 만들 수 있어요.</p>
+  </div>
+  <div class="sheet-foot"><button type="button" class="btn wide" id="newExam">시험 만들기</button></div>
+</dialog>
+
+<dialog class="sheet" id="edit" aria-labelledby="editTitle">
+  <form id="editForm" novalidate>
+    <div class="sheet-head"><h2 id="editTitle"></h2><button type="button" class="text" data-close="edit">닫기</button></div>
+    <div class="sheet-body" tabindex="0" role="group" aria-labelledby="editTitle">
+      <label for="exName">시험 이름</label>
+      <input type="text" id="exName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="예: 확률과통계 기말">
+      <label for="exDay">시험 날</label>
+      <input type="date" id="exDay">
+      <p class="say" id="exSay" aria-live="polite"></p>
+      <div class="chips" role="group" aria-label="시험 날 빨리 정하기">
+        <button type="button" data-step="-1">하루 앞</button><button type="button" data-step="1">하루 뒤</button>
+        <button type="button" data-in="1">내일</button><button type="button" data-in="3">3일 뒤</button><button type="button" data-in="7">1주 뒤</button><button type="button" data-in="14">2주 뒤</button><button type="button" data-in="28">4주 뒤</button>
+      </div>
+      <label for="exTime">시험 시각 <small>안 적어도 돼요</small></label>
+      <input type="time" id="exTime">
+      <p class="warn" id="exWarn" aria-live="assertive" hidden></p>
+      <div class="danger" id="exDanger" hidden>
+        <button type="button" class="text" id="resetExam">본 기록 지우고 처음부터</button>
+        <button type="button" class="text" id="dropExam">시험 지우기</button>
+      </div>
+    </div>
+    <div class="sheet-foot"><button type="submit" class="btn wide" id="exSave"></button></div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="add" aria-labelledby="addTitle">
+  <div class="sheet-head"><h2 id="addTitle"></h2><button type="button" class="text" data-close="add">닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="addTitle">
+    <div class="tabs" role="group" aria-label="넣는 방법">
+      <button type="button" data-way="paste" aria-pressed="true">피클에게 맡기기</button><button type="button" data-way="write" aria-pressed="false">직접 쓰기</button>
+    </div>
+    <div id="wayPaste">
+      <ol class="how">
+        <li>
+          <p>아래를 누르면 피클 채팅이 열려요. 거기에 필기 사진이나 PDF를 보내세요.</p>
+          <a class="btn wide" id="askMake" href="prompt:외울거리 미니앱의 시험 정보에서 카드 쓰는 법을 읽고, 내가 보낼 필기 사진이나 PDF로 카드를 만들어 채팅에 글로 보내 줘. 자료에 없는 내용은 지어내지 말고, 흐린 글자는 확인 필요라고 적어 줘.">피클에게 카드 써 달라고 하기</a>
+          <details class="said"><summary>카드를 쓸 때 피클이 읽는 글</summary><p class="hint" id="howText"></p></details>
+        </li>
+        <li>
+          <p>피클이 보낸 글을 길게 눌러 복사한 다음, 아래 칸에 붙여 넣으세요.</p>
+          <label class="sr" for="paste">피클이 보낸 글</label>
+          <textarea id="paste" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="문제: 조건부확률의 뜻은?&#10;답: B가 일어났을 때 A가 일어날 확률&#10;쪽: 12쪽"></textarea>
+        </li>
+      </ol>
+      <div id="found" aria-live="polite"></div>
+    </div>
+    <form id="wayWrite" novalidate hidden>
+      <label for="wq">문제</label>
+      <textarea id="wq" rows="2" maxlength="200"></textarea>
+      <label for="wa">답</label>
+      <textarea id="wa" rows="2" maxlength="400"></textarea>
+      <label for="wp">쪽 <small>안 적어도 돼요</small></label>
+      <input type="text" id="wp" maxlength="40" autocomplete="off">
+      <p class="warn" id="wWarn" aria-live="assertive" hidden></p>
+      <p class="say" id="wSay" role="status"></p>
+    </form>
+  </div>
+  <div class="sheet-foot">
+    <button type="button" class="btn wide" id="addGo" disabled></button>
+    <button type="submit" form="wayWrite" class="btn wide" id="writeGo" hidden>한 장 넣기</button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="list" aria-labelledby="listTitle">
+  <div class="sheet-head"><h2 id="listTitle"></h2><button type="button" class="text" data-close="list">닫기</button></div>
+  <div class="sheet-body" id="listScroll" tabindex="0" role="group" aria-labelledby="listTitle">
+    <label class="sr" for="find">카드 찾기</label>
+    <input type="search" id="find" autocomplete="off" enterkeyhint="search" placeholder="번호나 카드에 든 말로 찾기">
+    <a class="ask" id="askCheck" href="prompt:외울거리 미니앱의 카드를 읽고 내가 보낼 자료와 견줘 줘. 틀렸거나 자료에 없는 카드가 있으면 번호와 까닭을 알려 줘. 앱의 카드는 고치지 마.">피클에게 자료와 견줘 달라고 하기</a>
+    <ul class="rows" id="cardRows"></ul>
+    <p class="hint" id="listNone" hidden></p>
+    <button type="button" class="btn line wide" id="listMore" hidden></button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="fix" aria-labelledby="fixTitle">
+  <form id="fixForm" novalidate>
+    <div class="sheet-head"><h2 id="fixTitle"></h2><button type="button" class="text" data-close="fix">닫기</button></div>
+    <div class="sheet-body" tabindex="0" role="group" aria-labelledby="fixTitle">
+      <label for="fq">문제</label>
+      <textarea id="fq" rows="3" maxlength="200"></textarea>
+      <label for="fa">답</label>
+      <textarea id="fa" rows="3" maxlength="400"></textarea>
+      <label for="fp">쪽 <small>안 적어도 돼요</small></label>
+      <input type="text" id="fp" maxlength="40" autocomplete="off">
+      <p class="hint" id="fixState"></p>
+      <p class="warn" id="fWarn" aria-live="assertive" hidden></p>
+      <div class="danger"><button type="button" class="text" id="dropCard">카드 지우기</button></div>
+    </div>
+    <div class="sheet-foot"><button type="submit" class="btn wide">고친 대로 저장하기</button></div>
+  </form>
+</dialog>
+
+<dialog class="hour" id="hour" aria-labelledby="hourLeft">
+  <div class="hour-head"><p><strong id="hourLeft"></strong><span id="hourTime"></span></p><button type="button" class="text" data-close="hour">그만 보기</button></div>
+  <div class="hour-body" id="hourBody" tabindex="0" role="group" aria-label="카드">
+    <p class="hour-q" id="hourQ"></p>
+    <p class="hour-a" id="hourA" aria-live="polite"></p>
+  </div>
+  <div class="hour-foot">
+    <button type="button" class="btn wide" id="hourOpen">답 보기</button>
+    <div class="grade" id="hourGrade" hidden><button type="button" id="hourX"></button><button type="button" id="hourO"></button></div>
+    <button type="button" class="btn wide" id="hourAgain" hidden>처음부터 한 번 더</button>
+  </div>
+</dialog>
+
+<dialog class="sure" id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle"></h2>
+  <p id="sureText"></p>
+  <div><button type="button" class="btn line" id="sureYes"></button><button type="button" class="btn" id="sureNo" autofocus>그대로 두기</button></div>
+</dialog>
+
+<script src="plan.js"></script>
+<script src="read.js"></script>
+<script src="spell.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
