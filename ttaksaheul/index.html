@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>딱사흘</title>
+<meta name="description" content="사흘짜리 결심만 받는 도장판. 작심삼일이면 완주예요.">
+<link rel="stylesheet" href="style.css">
+<!--
+저장값 (localStorage)
+  ttak:now              지금 하는 사흘. {"결심", "시작한 날", "끝나는 날", "칸": [{"날", "요일", "이름", "도장", "이유"}], "몇 번째 사흘", "물어볼 시각", "더 작은 결심": []}
+  ttak:done:시작한 날   지난 사흘. 사흘마다 하나씩. 같은 모양에 "도장 수", "완주", "다음에 고른 것"이 더 있다.
+"도장"은 네 가지다. 찍음, 늦게 찍음(했는데 나중에 찍음), 빈칸(못 한 날), 아직(오지 않은 날).
+"도장"이 아직인데 그날이 이미 지났으면 빈칸과 같다.
+
+코드를 고칠 때: 고정 prompt: 링크 네 개는 이 파일에만 적고 스크립트로 바꾸지 않는다. 문장은 115자를 넘기지 않는다.
+-->
+</head>
+<body>
+<main>
+  <section class="top" aria-labelledby="name">
+    <h1 class="sr" id="name">딱사흘</h1>
+    <div class="frame"><ol class="board" id="board"></ol><div id="seal"></div></div>
+  </section>
+
+  <div class="side">
+    <div id="lead">
+      <p class="motto">작심삼일이면 완주예요.</p>
+      <p>결심 하나를 누르면 첫 도장이 찍혀요.</p>
+    </div>
+
+    <section id="run" aria-labelledby="runTitle" hidden>
+      <h2 class="big" id="runTitle" tabindex="-1"></h2>
+      <p id="runMeta"></p>
+      <button type="button" class="btn blue" id="stamp"></button>
+    </section>
+
+    <section id="end" aria-labelledby="endTitle" hidden>
+      <h2 class="big" id="endTitle" tabindex="-1"></h2>
+      <p class="what" id="endWhat"></p>
+      <p id="endMeta"></p>
+      <button type="button" class="btn" id="openCard">완주 카드 만들기</button>
+    </section>
+
+    <p class="say" id="say" role="status"></p>
+
+    <section class="slip" id="slip" aria-labelledby="slipTitle" hidden>
+      <h3 id="slipTitle" tabindex="-1"></h3>
+      <div class="lates" id="lates"></div>
+      <p id="slipText">못 했다면 이유를 골라 주세요.</p>
+      <div class="chips" id="whys" role="group" aria-labelledby="slipText"></div>
+    </section>
+
+    <section class="next" id="next" aria-labelledby="nextTitle" hidden>
+      <h2 id="nextTitle">다음 사흘은 어떻게 할까요?</h2>
+      <p id="nextSay"></p>
+      <div class="ways">
+        <button type="button" class="way" id="keep"><b>이어가기</b><span id="keepText"></span></button>
+        <button type="button" class="way" id="less"><b>줄이기</b><span id="lessText"></span></button>
+        <button type="button" class="way" id="swap"><b>바꾸기</b><span>다른 결심 고르기</span></button>
+      </div>
+      <p class="hint" id="nextWhen"></p>
+    </section>
+
+    <div class="asks" id="asks">
+      <a class="ask" id="askEasier" href="prompt:딱사흘 미니앱의 기록을 읽고, 빈칸과 이유를 봐서 다음 사흘은 더 쉬운 결심으로 고쳐 줘. 5분 안에 끝나는 것 세 가지를 짧게 적어 주면 내가 골라서 앱에 적을게." hidden>피클에게 더 쉽게 고쳐 달라고 하기</a>
+      <a class="ask" id="askNext" href="prompt:딱사흘 미니앱의 기록을 읽고, 완주한 결심 다음에 해 볼 사흘짜리 결심 세 가지를 추천해 줘. 5분 안에 끝나는 것으로, 앱에 옮겨 적기 좋게 짧게 써 줘." hidden>피클에게 다음 결심 추천받기</a>
+      <button type="button" class="ask" id="early" hidden>사흘을 기다리지 않고 지금 다시 정하기</button>
+    </div>
+
+    <section class="night" id="night" aria-labelledby="nightTitle" hidden>
+      <h3 id="nightTitle">밤에 피클이 물어봐 줄까요?</h3>
+      <div class="chips" id="hours" role="group" aria-labelledby="nightTitle"></div>
+      <a class="ask" id="askNight" href="prompt:딱사흘 미니앱의 기록을 읽고, 시작한 날부터 끝나는 날까지 매일 밤 물어볼 시각에 결심을 했는지 물어봐 줘. 했다고 하면 앱에 도장을 찍으라고 알려 줘. 끝나면 이 예약은 지워 줘.">피클에게 밤마다 물어봐 달라고 하기</a>
+      <p class="hint">알림은 이 앱이 아니라 피클이 보내요. 부탁한 뒤에는 피클 프로필의 ‘예약한 작업’에서 볼 수 있어요. 그날 피클 사용량을 다 쓰면 건너뛸 수 있어요.</p>
+    </section>
+
+    <section class="pick" id="pick" aria-labelledby="pickTitle" hidden>
+      <h2 class="sr" id="pickTitle" tabindex="-1">결심 고르기</h2>
+      <div class="list" id="list"></div>
+      <button type="button" class="ask" id="openWrite">직접 쓰기</button>
+    </section>
+
+    <div class="links" id="links">
+      <button type="button" class="text" id="revert" hidden>방금 누른 것 되돌리기</button>
+      <button type="button" class="text" id="undo" hidden>오늘 도장 지우기</button>
+      <button type="button" class="text" id="again" hidden>다시 고르기</button>
+      <button type="button" class="text" id="quit" hidden>그만두고 새로 고르기</button>
+      <button type="button" class="text" id="back" hidden>돌아가기</button>
+    </div>
+
+    <section class="past" id="past" aria-labelledby="pastTitle" hidden>
+      <h2 id="pastTitle">지난 사흘</h2>
+      <p id="pastSum"></p>
+      <ul id="pastList"></ul>
+      <button type="button" class="text" id="pastMore" hidden>더 보기</button>
+      <a class="ask" id="askLook" href="prompt:딱사흘 미니앱의 지난 기록을 모두 읽고, 어떤 요일과 어떤 이유로 자주 비었는지 세 줄로 알려 줘. 나무라지 말고, 다음에 바꿔 볼 것 하나만 골라 줘.">피클에게 지난 기록 봐 달라고 하기</a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>사흘은 3일이에요. 4일이 아니에요.</p>
+  <p>아프거나 치료 중이라면 운동과 잠에 관한 결심은 의사와 먼저 상의하세요.</p>
+  <p>피클에게 가는 버튼이 안 눌리면 피클 앱에서 열어 주세요. 이 앱은 Pickle, Inc.가 만든 앱이 아니에요.</p>
+  <p>딱사흘 v1.2</p>
+</footer>
+
+<dialog class="sheet" id="write" aria-labelledby="writeTitle">
+  <form id="writeForm">
+    <div class="sheet-head"><h2 id="writeTitle"></h2><button type="button" class="text" data-close="write">닫기</button></div>
+    <div class="sheet-body">
+      <label for="writeText">사흘 동안 할 일</label>
+      <input type="text" id="writeText" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="예: 저녁 먹고 바로 설거지" aria-describedby="writeHint">
+      <p class="hint" id="writeHint">24자까지 쓸 수 있어요. 5분 안에 끝나는 크기가 좋아요.</p>
+      <p class="warn" id="writeWarn" role="alert"></p>
+    </div>
+    <div class="sheet-foot"><button type="submit" class="btn" id="writeGo"></button></div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="card" aria-labelledby="cardTitle">
+  <div class="sheet-head"><h2 id="cardTitle">완주 카드</h2><button type="button" class="text" data-close="card">닫기</button></div>
+  <div class="sheet-body"><img id="cardImg" alt=""></div>
+  <div class="sheet-foot">
+    <a class="btn" id="cardSave" download="ttaksaheul-card.png" hidden>그림 저장하기</a>
+    <p class="hint">저장이 안 되면 그림을 길게 눌러 보세요.</p>
+  </div>
+</dialog>
+
+<dialog class="sure" id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">그만두고 새로 고를까요?</h2>
+  <p id="sureText"></p>
+  <div><button type="button" class="btn" id="sureYes">그만두기</button><button type="button" class="btn line" id="sureNo" autofocus>계속하기</button></div>
+</dialog>
+
+<script src="pledges.js"></script>
+<script src="days.js"></script>
+<script src="stamp.js"></script>
+<script src="card.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
