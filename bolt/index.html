@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>볼트 풀기</title>
+<meta name="description" content="같은 볼트끼리 봉투에 담으며 물건을 분해하는 도면 퍼즐">
+<link rel="icon" href="data:,">
+<script src="config.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>볼트 풀기</h1>
+  <nav class="tabs" aria-label="화면 고르기">
+    <button type="button" id="tab-day" data-tab="day">오늘</button>
+    <button type="button" id="tab-list" data-tab="list">도면</button>
+    <button type="button" id="tab-log" data-tab="log">기록</button>
+  </nav>
+</header>
+
+<main>
+  <section class="play" id="play" aria-labelledby="name" hidden>
+    <div class="head">
+      <div>
+        <p class="over" id="over"></p>
+        <h2 id="name"></h2>
+      </div>
+      <button type="button" class="tool" id="sound" aria-pressed="true"><span></span></button>
+    </div>
+    <div class="board" id="board" role="application" tabindex="0"></div>
+    <div class="side">
+      <p class="say" id="say" role="status" aria-live="polite"></p>
+      <div id="work">
+        <div class="kinds" id="kinds" role="group" aria-label="남은 볼트"></div>
+        <ol class="slots" id="slots" role="img"></ol>
+        <div class="acts" id="acts">
+          <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4.5 10H14a5.5 5.5 0 0 1 0 11h-3"/></svg><span>되돌리기</span></button>
+          <button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5h5M5.6 9A8 8 0 1 1 4 13.6"/></svg><span>처음부터</span></button>
+          <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 15.5a6.5 6.5 0 1 1 7 0V18h-7z"/></svg><span>힌트</span></button>
+        </div>
+        <button type="button" class="line" id="stop" hidden>그만 보기</button>
+      </div>
+      <div id="done" hidden>
+        <div class="verdict">
+          <p class="stamp" id="stamp"></p>
+          <div>
+            <p class="count" id="count"></p>
+            <p class="note" id="note"></p>
+          </div>
+        </div>
+        <p class="strip" id="strip"></p>
+        <p class="note" id="days"></p>
+        <div class="go">
+          <button type="button" class="main" id="next"></button>
+          <button type="button" id="share">공유 카드 보기</button>
+          <button type="button" id="again">다시 풀기</button>
+          <button type="button" id="best">최소 풀이 보기</button>
+        </div>
+        <p class="note" id="adnote" hidden>잠시 뒤 광고가 나와요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="list" aria-labelledby="list-title" hidden>
+    <h2 id="list-title" tabindex="-1">도면 30장</h2>
+    <p class="note" id="list-note"></p>
+    <div class="grid" id="grid"></div>
+    <button type="button" class="line wide" id="more"></button>
+  </section>
+
+  <section class="page" id="log" aria-labelledby="log-title" hidden>
+    <h2 id="log-title" tabindex="-1">기록</h2>
+    <dl class="stats" id="stats"></dl>
+    <h3>오늘의 분해</h3>
+    <div class="cal" id="cal"></div>
+    <!-- pickle -->
+    <div class="ask" data-only="pickle">
+      <h3>피클에게 부탁하기</h3>
+      <a class="line wide" id="ask-brag" href="prompt:볼트 풀기 미니앱의 bolt:last를 읽고, 방금 분해한 결과를 친구에게 자랑할 한 문장을 써 줘. 보내지는 말고 여기에 보여 줘.">자랑할 한 문장 써 달라고 하기</a>
+      <a class="line wide" id="ask-pick" href="prompt:볼트 풀기 미니앱의 bolt:stages와 bolt:days를 읽고, 내 솜씨를 한 줄로 평하고 다시 풀면 좋을 도면 하나를 골라 줘.">다시 풀 도면 골라 달라고 하기</a>
+      <a class="line wide" id="ask-bell" href="prompt:매일 아침 8시에 볼트 풀기 오늘의 분해가 열렸다고 알려 주는 예약한 작업을 만들어 줘. 만들기 전에 나에게 먼저 확인해 줘.">매일 아침 알려 달라고 하기</a>
+      <p class="note">알림은 피클의 예약한 작업으로 와요. 실행할 때마다 사용량을 쓰고, 그날 한도에 닿으면 새벽 4시까지 쉬어요.</p>
+    </div>
+    <!-- /pickle -->
+    <h3>설정</h3>
+    <div class="sets" id="sets">
+      <button type="button" class="row" id="set-sound" role="switch"><span>소리</span><b></b></button>
+      <button type="button" class="row" id="set-buzz" role="switch"><span>진동</span><b></b></button>
+      <button type="button" class="row" id="set-look"><span>화면</span><b></b></button>
+      <button type="button" class="row" id="set-wipe"><span>기록 지우기</span><b></b></button>
+    </div>
+    <p class="note" id="ver"></p>
+  </section>
+</main>
+
+<dialog id="card" aria-labelledby="card-title">
+  <div class="sheetbar">
+    <h2 id="card-title" tabindex="-1" autofocus>공유 카드</h2>
+    <button type="button" class="text" id="card-close">닫기</button>
+  </div>
+  <div class="sheetbody">
+    <img id="card-img" alt="">
+    <div class="go">
+      <a class="main" id="card-save" download="bolt.png">그림 저장</a>
+      <button type="button" id="card-copy">글 복사</button>
+    </div>
+    <p class="note" id="card-say" role="status">그림을 길게 눌러도 저장할 수 있어요.</p>
+  </div>
+</dialog>
+
+<script src="rules.js"></script>
+<script src="plans.js"></script>
+<script src="stages.js"></script>
+<script src="days.js"></script>
+<script src="draw.js"></script>
+<script src="motion.js"></script>
+<script src="sound.js"></script>
+<script src="save.js"></script>
+<script src="play.js"></script>
+<script src="card.js"></script>
+<script src="screen.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
