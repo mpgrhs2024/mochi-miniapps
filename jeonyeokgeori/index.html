@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>저녁거리</title>
+<meta name="description" content="냉장고에 있는 재료 세 개를 누르면 오늘 저녁 세 가지가 나오는 앱">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="head">
+  <h1>저녁거리</h1>
+  <button type="button" class="text" id="openSkip">안 먹는 재료</button>
+</header>
+
+<main>
+  <div id="home">
+    <section class="late" id="late" aria-live="polite" hidden>
+      <p id="lateText"></p>
+      <div>
+        <button type="button" class="btn" id="lateYes">해 먹었어요</button>
+        <button type="button" class="btn line" id="lateNo">안 했어요</button>
+      </div>
+    </section>
+
+    <section class="tonight" id="tonight" aria-labelledby="tonightTitle" hidden>
+      <h2 id="tonightTitle">오늘 저녁</h2>
+      <div class="hero">
+        <div class="art" id="tonightArt"></div>
+        <div>
+          <p class="big" id="tonightName"></p>
+          <p id="tonightMeta"></p>
+          <button type="button" class="btn line" id="openCook">만드는 법</button>
+        </div>
+      </div>
+      <h3 id="buyTitle">장보기</h3>
+      <ul class="buy" id="buyList"></ul>
+      <form class="add" id="addForm">
+        <label for="addItem">더 살 것</label>
+        <input type="text" id="addItem" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="예: 우유 1통">
+        <button type="submit" class="btn line">넣기</button>
+      </form>
+      <p class="warn" id="addWarn" role="alert" hidden></p>
+      <div class="asks">
+        <a class="ask" id="askBuy" href="prompt:저녁거리 미니앱의 장보기 목록을 읽고, 배송비까지 넣어 어디서 사면 싼지 표로 보여 줘. 주문과 결제는 하기 전에 나에게 먼저 확인해 줘.">피클에게 가격 알아보기</a>
+        <a class="ask" id="askFamily" href="prompt:저녁거리 미니앱의 오늘 저녁과 장보기 목록을 읽고, 가족에게 보낼 짧은 글을 써 줘. 누구에게 보낼지 묻고, 보내기 전에 나에게 먼저 확인해 줘.">피클에게 가족 글 부탁하기</a>
+        <button type="button" class="ask" id="openCard">오늘 저녁 카드 만들기</button>
+      </div>
+      <button type="button" class="btn wide" id="ate">해 먹었어요</button>
+      <button type="button" class="text center" id="dropTonight">다른 걸로 바꾸기</button>
+    </section>
+
+    <p class="lead" id="lead">냉장고에 있는 재료 세 개를 누르세요.</p>
+    <p class="note" id="done" role="status" hidden></p>
+    <div class="tray" id="tray">
+      <div class="tray-in">
+        <p class="tray-say" id="traySay" role="status"></p>
+        <div class="tray-row">
+          <div class="picks" id="picks"></div>
+          <button type="button" class="go" id="go">저녁 보기</button>
+        </div>
+      </div>
+    </div>
+    <div class="boards" id="boards"></div>
+    <a class="ask other" id="askOther" href="prompt:저녁거리 미니앱에 없는 재료로 오늘 저녁을 만들고 싶어. 어떤 재료가 있는지 먼저 물어보고, 2인분 요리 세 가지를 추천해 줘.">찾는 재료가 없으면 피클에게 물어보기</a>
+
+    <section class="week" id="week" aria-labelledby="weekTitle">
+      <h2 id="weekTitle">최근 7일 저녁</h2>
+      <ol id="weekDays"></ol>
+      <p id="weekText"></p>
+      <a class="ask" id="askWeek" href="prompt:저녁거리 미니앱의 저녁 기록과 안 먹는 재료를 읽고, 5일 저녁을 안 겹치게 짜 줘. 산 재료는 다음 날 이어 쓰고, 살 것만 모아 줘. 주문은 하지 마.">피클에게 5일 저녁 짜 달라고 하기</a>
+    </section>
+  </div>
+
+  <section id="results" aria-labelledby="resultsTitle" hidden>
+    <button type="button" class="text" id="backHome">재료 다시 고르기</button>
+    <h2 id="resultsTitle" tabindex="-1"></h2>
+    <ul class="dishes" id="dishes"></ul>
+    <p class="none" id="none" role="status" hidden></p>
+    <button type="button" class="btn line wide" id="more">다른 셋 보기</button>
+    <h3 id="dropTitle">오늘은 빼 주세요</h3>
+    <div class="drops" id="drops" role="group" aria-labelledby="dropTitle"></div>
+    <a class="ask" id="askLunch" href="prompt:저녁거리 미니앱에 있는 저녁 후보 세 가지를 읽고, 내 점심과 안 겹치는 것을 하나 골라 줘. 점심은 먼저 물어봐 줘. 급식표 사진을 보낼 수도 있어.">피클에게 점심과 안 겹치는 것 물어보기</a>
+  </section>
+</main>
+
+<footer>
+  <p>모두 2인분이고, 흔히 하는 조리법을 정리한 것이에요. 간은 보면서 맞추세요.</p>
+  <p>알레르기가 있으면 양념과 가공식품의 성분표를 꼭 확인하세요.</p>
+  <p>피클에게 가는 버튼이 안 눌리면 피클 앱에서 열어 주세요. 이 앱은 Pickle, Inc.가 만든 앱이 아니에요.</p>
+</footer>
+
+<dialog class="sheet" id="dish" aria-labelledby="dishName">
+  <div class="sheet-head"><h2 id="dishName"></h2><button type="button" class="text" data-close="dish">닫기</button></div>
+  <div class="sheet-body" id="dishBody" tabindex="0" role="group" aria-labelledby="dishName">
+    <div class="hero small"><div class="art" id="dishArt"></div><div><p id="dishMeta"></p><p id="dishUse"></p></div></div>
+    <p class="warn" id="dishSkip" hidden></p>
+    <h3 id="needTitle"></h3>
+    <p class="hint" id="needHint"></p>
+    <div class="needs" id="needs"></div>
+    <h3>양념</h3>
+    <div class="seasons" id="seasons"></div>
+    <h3>만드는 순서</h3>
+    <ol class="steps" id="steps"></ol>
+    <p class="hint" id="safe"></p>
+  </div>
+  <div class="sheet-foot">
+    <button type="button" class="btn wide" id="decide">오늘 저녁으로 정하기</button>
+    <a class="btn wide" id="askCook" href="prompt:저녁거리 미니앱에 적힌 오늘 저녁을 읽고, 만드는 순서를 한 번에 하나씩 알려 줘. 내가 다 했다고 하면 다음 순서로 넘어가 줘." hidden>피클과 하나씩 만들기</a>
+    <p id="dishNote"></p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="skip" aria-labelledby="skipTitle">
+  <div class="sheet-head"><h2 id="skipTitle">안 먹는 재료</h2><button type="button" class="text" data-close="skip">닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="skipTitle">
+    <p>누른 재료가 꼭 들어가는 저녁은 빼고 골라요.</p>
+    <div class="skips" id="skips"></div>
+    <p class="hint">알레르기가 있으면 이 표시만 믿지 마세요. 간장, 햄, 어묵, 만두 같은 가공식품에는 밀, 콩, 달걀, 해산물이 들어 있을 수 있어요.</p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="card" aria-labelledby="cardTitle">
+  <div class="sheet-head"><h2 id="cardTitle">오늘 저녁 카드</h2><button type="button" class="text" data-close="card">닫기</button></div>
+  <div class="sheet-body" tabindex="0" role="group" aria-labelledby="cardTitle">
+    <div class="drops" id="times" role="group" aria-label="먹는 시간"></div>
+    <img id="cardImg" alt="">
+  </div>
+  <div class="sheet-foot">
+    <a class="btn wide" id="cardSave" download="jeonyeokgeori-card.png" hidden>그림 저장하기</a>
+    <p>저장이 안 되면 그림을 길게 눌러 저장하세요.</p>
+  </div>
+</dialog>
+
+<dialog class="sure" id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle"></h2>
+  <p id="sureText"></p>
+  <div><button type="button" class="btn" id="sureYes"></button><button type="button" class="btn line" id="sureNo" autofocus>그대로 두기</button></div>
+</dialog>
+
+<script src="art.js"></script>
+<script src="menu1.js"></script>
+<script src="menu2.js"></script>
+<script src="menu3.js"></script>
+<script src="match.js"></script>
+<script src="card.js"></script>
+<script src="app.js"></script>
+<script src="web-bridge.js"></script>
+</body>
+</html>
