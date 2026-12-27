@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>모찌 미니앱 — 손끝에서 바로 도는 작은 앱 다섯 개</title>
-<meta name="description" content="설치도 가입도 없이 브라우저에서 바로 해보는 작은 앱 다섯 개 — 열딱지, 두부 살려, 물감과수원, 응모통장, 받을거리.">
+<title>모찌 미니앱 — 손끝에서 바로 도는 작은 앱 스물세 개</title>
+<meta name="description" content="설치도 가입도 없이 브라우저에서 바로 해보는 작은 앱 스물세 개 — 놀이·퍼즐 열 개, 생활 도구 열 개, 장부·기록 세 개.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="모찌 미니앱 — 작은 앱 다섯 개">
-<meta property="og:description" content="숫자 퍼즐, 함정 점프 게임, 수채화 머지 퍼즐, 응모 장부, 지원금 장부. 설치 없이 바로 실행.">
+<meta property="og:title" content="모찌 미니앱 — 작은 앱 스물세 개">
+<meta property="og:description" content="숫자 퍼즐, 함정 점프 게임, 수채화 머지 퍼즐, 최저가 단가 계산기, 만세력 사주까지. 설치 없이 바로 실행.">
 <meta property="og:url" content="https://mpgrhs2024.github.io/mochi-miniapps/">
 <meta property="og:image" content="https://mpgrhs2024.github.io/mochi-miniapps/thumbs/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#apps">앱 목록으로 건너뛰기</a>
+<a class="skip" href="#play">앱 목록으로 건너뛰기</a>
 
 <header class="top">
   <div class="wrap top-in">
@@ -31,27 +31,56 @@
 <main>
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-main">
-      <p class="eyebrow">직접 만들고 다듬은 웹 앱 · 다섯 개</p>
-      <h1 id="hero-title">손끝에서 바로 도는,<br>작은 앱 다섯 개.</h1>
+      <p class="eyebrow">직접 만들고 다듬은 웹 앱 · 스물세 개</p>
+      <h1 id="hero-title">손끝에서 바로 도는, <br>작은 앱 스물세 개.</h1>
       <p class="lede">설치도, 회원가입도 없어요. 카드를 누르면 바로 열립니다. 기록은 서버가 아니라 이 기기의 브라우저에만 남습니다.</p>
+      <div class="new-strip">
+        <p class="new-label">새로 올린 네 개</p>
+        <ul>
+          <li><a href="./bolt/">볼트 풀기</a></li>
+          <li><a href="./mulgam/">물감 한 방울</a></li>
+          <li><a href="./gupja/">스무 번만 굽자</a></li>
+          <li><a href="./mwo-ssaji/">뭐가 진짜 싸지?</a></li>
+        </ul>
+      </div>
     </div>
-    <nav class="index" aria-label="앱 바로가기">
+    <nav class="index" aria-label="분류">
       <p class="index-head">목차</p>
       <ol>
-        <li><a href="#yeolttakji"><span>01</span>열딱지<em>숫자 퍼즐</em></a></li>
-        <li><a href="#dubu"><span>02</span>두부 살려<em>함정 점프</em></a></li>
-        <li><a href="#watercolors"><span>03</span>물감과수원<em>머지 퍼즐</em></a></li>
-        <li><a href="#eungmo"><span>04</span>응모통장<em>응모 장부</em></a></li>
-        <li><a href="#badeulgeori"><span>05</span>받을거리<em>지원금 장부</em></a></li>
+        <li><a href="#play"><span>01</span>놀이 · 퍼즐<em>10개</em></a></li>
+        <li><a href="#life"><span>02</span>생활 도구<em>10개</em></a></li>
+        <li><a href="#books"><span>03</span>장부 · 기록<em>3개</em></a></li>
       </ol>
+      <p class="index-foot">전체 23개 · 설치 없이 바로 실행</p>
     </nav>
   </section>
 
-  <section class="wrap" id="apps" aria-label="앱 목록">
-    <p class="rule"><span>다섯 개의 앱</span></p>
+  <section class="wrap toolbar" aria-label="앱 찾기">
+    <div class="filters" role="group" aria-label="분류 고르기">
+    <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 <span>23</span></button>
+    <button type="button" class="chip" data-filter="play" aria-pressed="false">놀이 · 퍼즐 <span>10</span></button>
+    <button type="button" class="chip" data-filter="life" aria-pressed="false">생활 도구 <span>10</span></button>
+    <button type="button" class="chip" data-filter="books" aria-pressed="false">장부 · 기록 <span>3</span></button>
+    </div>
+    <label class="search">
+      <span class="sr-only">앱 찾기</span>
+      <input id="q" type="search" placeholder="앱 이름이나 하는 일로 찾기" autocomplete="off">
+    </label>
+    <p class="count" id="count" role="status" aria-live="polite">스물세 개 모두 보기</p>
+  </section>
+
+  <section class="wrap group" id="play" data-group="play" aria-labelledby="play-title">
+    <div class="group-head">
+      <p class="group-no">01</p>
+      <div class="group-name">
+        <h2 id="play-title">놀이 · 퍼즐</h2>
+        <p>잠깐 짬 날 때 손끝으로 도는 열 개.</p>
+      </div>
+      <p class="group-count">10개</p>
+    </div>
 
     <div class="cards">
-      <article class="card wide" id="yeolttakji">
+      <article class="card" id="yeolttakji" data-group="play" data-k="열딱지 숫자 퍼즐 yeolttakji 한 판 60초 오늘의 판 · 자유 판 합이 10인 짝 찾기 열딱지 숫자 퍼즐 합10 10 만들기 60초 타일">
         <a class="hit" href="./yeolttakji/" aria-label="열딱지 바로 해보기"></a>
         <figure class="shot">
           <img src="thumbs/yeolttakji.webp" width="960" height="600" loading="lazy" alt="열딱지 숫자판 — 1부터 9까지 숫자 타일이 9열로 놓여 있다">
@@ -60,16 +89,12 @@
           <p class="meta"><span class="no">01</span><span>숫자 퍼즐</span></p>
           <h2>열딱지</h2>
           <p class="desc">끌어서 합이 10이 되는 두 칸을 지우는 1분 퍼즐. 108칸을 다 비우면 판 아래에 숨은 그림이 드러납니다.</p>
-          <ul class="facts">
-            <li>한 판 60초</li>
-            <li>오늘의 판 · 자유 판</li>
-            <li>합이 10인 짝 찾기</li>
-          </ul>
+          <ul class="facts"><li>한 판 60초</li><li>오늘의 판 · 자유 판</li><li>합이 10인 짝 찾기</li></ul>
           <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
         </div>
       </article>
 
-      <article class="card" id="dubu">
+      <article class="card" id="dubu" data-group="play" data-k="두부 살려 함정 점프 게임 dubu 12개 방 누른 횟수 도전 친구에게 함정 심기 두부 살려 함정 점프 게임 냉장고 12개 방">
         <a class="hit" href="./dubu/" aria-label="두부 살려 바로 해보기"></a>
         <figure class="shot">
           <img src="thumbs/dubu.webp" width="960" height="600" loading="lazy" alt="두부 살려 1번 방 — 문과 냉장고 사이에 두부 한 모가 서 있다">
@@ -78,16 +103,12 @@
           <p class="meta"><span class="no">02</span><span>함정 점프 게임</span></p>
           <h2>두부 살려</h2>
           <p class="desc">두부 한 모를 무사히 냉장고까지 데려가는 점프 게임. 열두 개의 방에는 문도, 국자도, 서랍도 다 함정입니다.</p>
-          <ul class="facts">
-            <li>12개 방</li>
-            <li>누른 횟수 도전</li>
-            <li>친구에게 함정 심기</li>
-          </ul>
+          <ul class="facts"><li>12개 방</li><li>누른 횟수 도전</li><li>친구에게 함정 심기</li></ul>
           <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
         </div>
       </article>
 
-      <article class="card" id="watercolors">
+      <article class="card" id="watercolors" data-group="play" data-k="물감과수원 수채화 머지 퍼즐 watercolors 11단계 열매 오늘의 과일 키보드 · 터치 물감과수원 물감 과수원 머지 퍼즐 수박 열매 색 섞기">
         <a class="hit" href="./watercolors/" aria-label="물감과수원 바로 해보기"></a>
         <figure class="shot">
           <img src="thumbs/watercolors.webp" width="960" height="600" loading="lazy" alt="물감과수원 시작 화면 — 수채화 열매들이 과일 상자에 모여 있다">
@@ -96,54 +117,322 @@
           <p class="meta"><span class="no">03</span><span>수채화 머지 퍼즐</span></p>
           <h2>물감과수원</h2>
           <p class="desc">물감 두 알이 닿으면 한 단계 큰 열매로 번지는 수채화 머지 퍼즐. 오디에서 시작해 열한 단계, 제일 큰 수박까지 키워 보세요.</p>
-          <ul class="facts">
-            <li>11단계 열매</li>
-            <li>오늘의 과일</li>
-            <li>키보드 · 터치</li>
-          </ul>
+          <ul class="facts"><li>11단계 열매</li><li>오늘의 과일</li><li>키보드 · 터치</li></ul>
           <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
         </div>
       </article>
 
-      <article class="card" id="eungmo">
+      <article class="card" id="omok-classic" data-group="play" data-k="오목 클래식 렌주룰 오목 omok-classic ai 5단계 · 렌주룰 무르기 · 힌트 · 확대 기보 · 복기 · 내 기록 오목 클래식 렌주룰 오목 ai 바둑 기보 복기">
+        <a class="hit" href="./omok-classic/" aria-label="오목 클래식 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/omok-classic.webp" width="960" height="600" loading="lazy" alt="오목 클래식 홈 화면 — AI와 두기 입문·초급·중급·고급·달인 단계가 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">04</span><span>렌주룰 오목</span></p>
+          <h2>오목 클래식</h2>
+          <p class="desc">정통 렌주룰로 두는 오목. 입문 18급부터 달인 4단까지 다섯 단계 AI와 겨루고, 두었던 판은 기보로 되짚어 봅니다.</p>
+          <ul class="facts"><li>AI 5단계 · 렌주룰</li><li>무르기 · 힌트 · 확대</li><li>기보 · 복기 · 내 기록</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="bolt" data-group="play" data-k="볼트 풀기 도면 퍼즐 bolt 도면 30장 같은 볼트끼리 봉투에 담기 힌트 · 최소 풀이 볼트 풀기 나사 도면 퍼즐 분해 봉투 볼트">
+        <a class="hit" href="./bolt/" aria-label="볼트 풀기 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/bolt.webp" width="960" height="600" loading="lazy" alt="볼트 풀기 이정표 도면 — 나무 판에 노란 일자 볼트와 빨간 십자 볼트가 꽂혀 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">05</span><span>도면 퍼즐</span> <span class="tag">신작</span></p>
+          <h2>볼트 풀기</h2>
+          <p class="desc">같은 볼트끼리 봉투에 담아 물건을 한 겹씩 분해하는 도면 퍼즐. 도면 30장과 매일 바뀌는 오늘의 분해가 있고, 막히면 힌트와 최소 풀이를 봅니다.</p>
+          <ul class="facts"><li>도면 30장</li><li>같은 볼트끼리 봉투에 담기</li><li>힌트 · 최소 풀이</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="mulgam" data-group="play" data-k="물감 한 방울 색 섞기 그림일기 mulgam 하루 한 장 그림일기 물감 다섯 가지 섞기 짝꿍이랑 번갈아 대결 물감 한 방울 색 섞기 그림일기 물감과수원 후속 색 맞추기">
+        <a class="hit" href="./mulgam/" aria-label="물감 한 방울 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/mulgam.webp" width="960" height="600" loading="lazy" alt="물감 한 방울 시작 화면 — 할머니 집에 간 날 그림 위에 파란 물감 방울 단추가 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">06</span><span>색 섞기 그림일기</span> <span class="tag">신작</span></p>
+          <h2>물감 한 방울</h2>
+          <p class="desc">잠깐 보여 준 색을 빨강·노랑·파랑·하양·검정 물감 방울로 똑같이 섞어, 다섯 곳을 칠하면 오늘의 그림일기가 완성됩니다.</p>
+          <ul class="facts"><li>하루 한 장 그림일기</li><li>물감 다섯 가지 섞기</li><li>짝꿍이랑 번갈아 대결</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="gupja" data-group="play" data-k="스무 번만 굽자 붕어빵 굽기 퍼즐 gupja 하루 스무 번 불 약불 · 센불 · 접시 친구 제보 겨루기 스무 번만 굽자 붕어빵 굽기 불 20번 퍼즐">
+        <a class="hit" href="./gupja/" aria-label="스무 번만 굽자 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/gupja.webp" width="960" height="600" loading="lazy" alt="스무 번만 굽자 첫 화면 — 붕어빵 틀에 반죽이 있고 오른쪽에 굽기 단추와 남은 불 20번이 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">07</span><span>붕어빵 굽기 퍼즐</span> <span class="tag">신작</span></p>
+          <h2>스무 번만 굽자</h2>
+          <p class="desc">하루 스무 번의 불로 붕어빵 한 마리를 어디까지 키우나 보는 게임. 약불과 센불을 고르고, 접시에 담을지 묻고, 친구 제보로 같은 불을 겨룹니다.</p>
+          <ul class="facts"><li>하루 스무 번 불</li><li>약불 · 센불 · 접시</li><li>친구 제보 겨루기</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="shutter" data-group="play" data-k="셔터 열어 골목 창고 입찰 게임 shutter 물건 도감 48종 몰래 입찰 · 오늘의 창고 친구와 같은 창고 겨루기 셔터 열어 골목 창고 입찰 경매 창고 훔쳐보기 도감">
+        <a class="hit" href="./shutter/" aria-label="셔터 열어 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/shutter.webp" width="960" height="600" loading="lazy" alt="셔터 열어 1번 문 닫은 문방구 — 셔터에 폐업 정리 쪽지가 붙어 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">08</span><span>골목 창고 입찰 게임</span></p>
+          <h2>셔터 열어</h2>
+          <p class="desc">닫힌 골목 창고의 셔터를 열고 물건을 몰래 입찰하는 게임. 손전등으로 본 단서로 값을 적고, 셋보다 많이 남기면 이기고 물건 48종은 도감에 쌓입니다.</p>
+          <ul class="facts"><li>물건 도감 48종</li><li>몰래 입찰 · 오늘의 창고</li><li>친구와 같은 창고 겨루기</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="simmani" data-group="play" data-k="심마니 퀴즈 하루 5문제 퀴즈 simmani 하루 5문제 · 30초 흔치 않은 답 고르기 표본첩과 정답표 심마니 퀴즈 산삼 퀴즈 하루 5문제 흔치 않은 답 표본첩">
+        <a class="hit" href="./simmani/" aria-label="심마니 퀴즈 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/simmani.webp" width="960" height="600" loading="lazy" alt="심마니 퀴즈 첫 화면 — 과일 이름 하나 문제에 사과·으름 두 답이 흙 밭 위에 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">09</span><span>하루 5문제 퀴즈</span></p>
+          <h2>심마니 퀴즈</h2>
+          <p class="desc">맞는 답 가운데 남들이 잘 안 쓸 답을 캐는 하루 5문제 퀴즈. 둘 다 맞는 답이면 더 드문 쪽을 고르는 게 요령입니다.</p>
+          <ul class="facts"><li>하루 5문제 · 30초</li><li>흔치 않은 답 고르기</li><li>표본첩과 정답표</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="hantang" data-group="play" data-k="한 탕 한 마리 온천 탕 퍼즐 hantang 탕마다 수달 한 마리 가로 · 세로 · 대각선 규칙 도전장 · 도장판 한 탕 한 마리 온천 수달 별표 퍼즐 스타배틀 도전장">
+        <a class="hit" href="./hantang/" aria-label="한 탕 한 마리 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/hantang.webp" width="960" height="600" loading="lazy" alt="한 탕 한 마리 연습 1/3 판 — 핑크·파랑·회색·하얀 탕이 나뉘어 있고 수달이 빨간 자리에 앉아 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">10</span><span>온천 탕 퍼즐</span></p>
+          <h2>한 탕 한 마리</h2>
+          <p class="desc">탕마다 수달 한 마리씩 앉히는 별표 퍼즐. 가로줄·세로줄에 한 마리씩, 대각선으로는 맞닿지 않게 자리를 찾습니다.</p>
+          <ul class="facts"><li>탕마다 수달 한 마리</li><li>가로 · 세로 · 대각선 규칙</li><li>도전장 · 도장판</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap group" id="life" data-group="life" aria-labelledby="life-title">
+    <div class="group-head">
+      <p class="group-no">02</p>
+      <div class="group-name">
+        <h2 id="life-title">생활 도구</h2>
+        <p>장 보고, 밥 정하고, 시험 보고, 여행 갈 때 꺼내는 열 개.</p>
+      </div>
+      <p class="group-count">10개</p>
+    </div>
+
+    <div class="cards">
+      <article class="card" id="mwo-ssaji" data-group="life" data-k="뭐가 진짜 싸지? 단위 가격 계산 mwo-ssaji 100g · 10ml · 1개 기준 1+1 · 배송비까지 가격표 사진으로 견주기 뭐가 진짜 싸지 최저가 단가 계산기 100g 10ml 가격 비교 견주기">
+        <a class="hit" href="./mwo-ssaji/" aria-label="뭐가 진짜 싸지? 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/mwo-ssaji.webp" width="960" height="600" loading="lazy" alt="뭐가 진짜 싸지? 화면 — 1번 355원과 2번 320원(100g 기준)을 비교해 2번이 진짜 싸요라고 알려 준다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">11</span><span>단위 가격 계산</span> <span class="tag">신작</span></p>
+          <h2>뭐가 진짜 싸지?</h2>
+          <p class="desc">가격과 용량을 적으면 100g·10ml·1개 값으로 바꿔 뭐가 진짜 싼지 바로 알려 줍니다. 1+1이나 배송비가 붙어도 같은 기준으로 견줍니다.</p>
+          <ul class="facts"><li>100g · 10ml · 1개 기준</li><li>1+1 · 배송비까지</li><li>가격표 사진으로 견주기</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="jeonyeokgeori" data-group="life" data-k="저녁거리 저녁 메뉴 추천 jeonyeokgeori 재료 3개 고르기 저녁 세 가지 제안 최근 7일 저녁 저녁거리 저녁 메뉴 냉장고 재료 세 개 추천">
+        <a class="hit" href="./jeonyeokgeori/" aria-label="저녁거리 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/jeonyeokgeori.webp" width="960" height="600" loading="lazy" alt="저녁거리 재료 화면 — 채소·고기와 달걀·해산물·밥과 면 재료 가판이 놓여 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">12</span><span>저녁 메뉴 추천</span></p>
+          <h2>저녁거리</h2>
+          <p class="desc">냉장고에 있는 재료 세 개를 누르면 오늘 저녁 세 가지가 나옵니다. 안 먹는 재료는 미리 빼 둡니다.</p>
+          <ul class="facts"><li>재료 3개 고르기</li><li>저녁 세 가지 제안</li><li>최근 7일 저녁</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="ttaksaheul" data-group="life" data-k="딱사흘 3일 습관 도장판 ttaksaheul 사흘짜리 결심 하루 한 번 도장 지난 사흘 되돌아보기 딱사흘 작심삼일 3일 습관 도장판 결심">
+        <a class="hit" href="./ttaksaheul/" aria-label="딱사흘 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/ttaksaheul.webp" width="960" height="600" loading="lazy" alt="딱사흘 첫 화면 — 왼쪽에 딱·사·흘 세 칸이 찍혀 있고 오른쪽에 결심 목록이 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">13</span><span>3일 습관 도장판</span></p>
+          <h2>딱사흘</h2>
+          <p class="desc">사흘짜리 결심만 받는 도장판. 사흘을 채워 작심삼일을 완주하면 다음 사흘을 고릅니다.</p>
+          <ul class="facts"><li>사흘짜리 결심</li><li>하루 한 번 도장</li><li>지난 사흘 되돌아보기</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="chaenggilgeori" data-group="life" data-k="챙길거리 여행 준비물 체크 chaenggilgeori 도시 · 날짜 고르기 그달 평균 날씨 짐 목록 체크 챙길거리 여행 준비물 체크 짐 목록 날씨 도시">
+        <a class="hit" href="./chaenggilgeori/" aria-label="챙길거리 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/chaenggilgeori.webp" width="960" height="600" loading="lazy" alt="챙길거리 화면 — 오사카 3박, 제주 2박 등 도시 카드와 그달 날씨가 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">14</span><span>여행 준비물 체크</span></p>
+          <h2>챙길거리</h2>
+          <p class="desc">도시와 날짜만 고르면 그달 평균 날씨에 맞는 짐 목록이 나옵니다. 챙긴 것만 누르면 남은 준비물이 한눈에 보입니다.</p>
+          <ul class="facts"><li>도시 · 날짜 고르기</li><li>그달 평균 날씨</li><li>짐 목록 체크</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="hangokjulge" data-group="life" data-k="한곡줄게 한 달 음악 테이프 hangokjulge 하루 한 곡 번갈아 한 달 테이프 a·b면 속지 카드 한곡줄게 한 곡 플레이리스트 테이프 음악 추천">
+        <a class="hit" href="./hangokjulge/" aria-label="한곡줄게 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/hangokjulge.webp" width="960" height="600" loading="lazy" alt="한곡줄게 표지 — 12월 테이프의 A·B면 곡 목록이 노란 띠를 따라 적혀 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">15</span><span>한 달 음악 테이프</span></p>
+          <h2>한곡줄게</h2>
+          <p class="desc">둘이 하루 한 곡씩 번갈아 적어 한 달에 테이프 하나를 채우는 앱. A면과 B면이 한 달을 반씩 나눠 갖습니다.</p>
+          <ul class="facts"><li>하루 한 곡 번갈아</li><li>한 달 테이프 A·B면</li><li>속지 카드</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="oeulgeori" data-group="life" data-k="외울거리 시험 암기장 oeulgeori 시험 날짜 기준 카드 배분 빈칸 맞춤법 30장 틀린 카드 마지막 정리 외울거리 암기장 암기 카드 시험 벼락치기 맞춤법 빈칸">
+        <a class="hit" href="./oeulgeori/" aria-label="외울거리 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/oeulgeori.webp" width="960" height="600" loading="lazy" alt="외울거리 맞춤법 화면 — 빈칸에 맞는 말을 고르는 5문제가 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">16</span><span>시험 암기장</span></p>
+          <h2>외울거리</h2>
+          <p class="desc">시험까지 남은 날에 맞춰 오늘 볼 카드를 정해 주는 암기장. 빈칸 맞춤법부터 시험 범위 PDF, 마지막 한 시간 틀린 카드까지 챙깁니다.</p>
+          <ul class="facts"><li>시험 날짜 기준 카드 배분</li><li>빈칸 맞춤법 30장</li><li>틀린 카드 마지막 정리</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="jurilgeori" data-group="life" data-k="줄일거리 구독 고정비 계산 jurilgeori 쓰는 구독만 체크 1년 합계 · 결제일 먼저 끊을 순서 줄일거리 구독 해지 고정비 절약 결제일 1년 합계">
+        <a class="hit" href="./jurilgeori/" aria-label="줄일거리 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/jurilgeori.webp" width="960" height="600" loading="lazy" alt="줄일거리 화면 — 1년에 나가는 돈 0원과 유튜브·넷플릭스 같은 구독 목록이 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">17</span><span>구독 고정비 계산</span></p>
+          <h2>줄일거리</h2>
+          <p class="desc">쓰는 구독만 누르면 1년에 나가는 돈이 계산되고, 먼저 끊을 순서와 결제일이 정리됩니다. 해지 부탁까지 이어집니다.</p>
+          <ul class="facts"><li>쓰는 구독만 체크</li><li>1년 합계 · 결제일</li><li>먼저 끊을 순서</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="moilyeok" data-group="life" data-k="모일역 중간역 찾기 moilyeok 수도권 전철 24개 노선 제일 공평한 동네 모임 저장 · 식당 찾기 모일역 중간역 약속 장소 수도권 지하철 노선 653개 역">
+        <a class="hit" href="./moilyeok/" aria-label="모일역 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/moilyeok.webp" width="960" height="600" loading="lazy" alt="모일역 화면 — 출발역 두 개를 고르는 구불구불한 노선도 위에 역 이름이 놓여 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">18</span><span>중간역 찾기</span></p>
+          <h2>모일역</h2>
+          <p class="desc">출발역 두 개 이상을 고르면 수도권 653개 역 중 제일 오래 걸리는 사람이 덜 억울한 동네를 골라 줍니다. 모임 정보와 식당 찾기까지 이어집니다.</p>
+          <ul class="facts"><li>수도권 전철 24개 노선</li><li>제일 공평한 동네</li><li>모임 저장 · 식당 찾기</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="sangjaonda" data-group="life" data-k="상자온다 택배 · 반품 기한 보드 sangjaonda 오늘 올 택배 보드 반품 기한 7일 계산 송장으로 추가 상자온다 택배 도착 반품 기한 7일 송장 배송">
+        <a class="hit" href="./sangjaonda/" aria-label="상자온다 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/sangjaonda.webp" width="960" height="600" loading="lazy" alt="상자온다 예시 화면 — 겨울 이불 예시 송장이 바코드와 함께 크게 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">19</span><span>택배 · 반품 기한 보드</span></p>
+          <h2>상자온다</h2>
+          <p class="desc">오늘 문 앞에 올 택배와 반품 기한을 크게 보여 주는 보드. 송장번호를 넣으면 내 자리에 상자가 놓이고, 받은 날부터 7일 반품 기한을 셉니다.</p>
+          <ul class="facts"><li>오늘 올 택배 보드</li><li>반품 기한 7일 계산</li><li>송장으로 추가</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="sikilgeori" data-group="life" data-k="시킬거리 심부름 부탁 문장 sikilgeori 심부름 카드 24장 빈칸만 채우기 밤 전화 금지 · 확인 문장 시킬거리 심부름 부탁 문장 주문서 피클 전화 예약 해지 서류">
+        <a class="hit" href="./sikilgeori/" aria-label="시킬거리 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/sikilgeori.webp" width="960" height="600" loading="lazy" alt="시킬거리 영수증 화면 — 전화·예약·해지 환불·서류·쇼핑·정리 칸에 심부름 카드가 붙어 있다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">20</span><span>심부름 부탁 문장</span></p>
+          <h2>시킬거리</h2>
+          <p class="desc">빈칸만 채우면 피클에게 맡길 문장이 완성되는 심부름 주문지. 전화·예약·해지·서류·쇼핑·정리 24가지를 고르고, 직접 해야 할 일과 걸리는 시간도 적혀 있습니다.</p>
+          <ul class="facts"><li>심부름 카드 24장</li><li>빈칸만 채우기</li><li>밤 전화 금지 · 확인 문장</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap group" id="books" data-group="books" aria-labelledby="books-title">
+    <div class="group-head">
+      <p class="group-no">03</p>
+      <div class="group-name">
+        <h2 id="books-title">장부 · 기록</h2>
+        <p>돈과 일정, 그리고 내 사주를 한 장에 모으는 세 개.</p>
+      </div>
+      <p class="group-count">3개</p>
+    </div>
+
+    <div class="cards">
+      <article class="card wide" id="eungmo" data-group="books" data-k="응모통장 응모 장부 eungmo 당첨률 계산 발표일 · 챙길 것 정리 파일로 저장 · 불러오기 응모통장 경품 응모장 당첨률 계산 응모 장부 발표일 당첨금">
         <a class="hit" href="./eungmo/" aria-label="응모통장 바로 해보기"></a>
         <figure class="shot">
           <img src="thumbs/eungmo.webp" width="960" height="600" loading="lazy" alt="응모통장 오늘 화면 — 확정 당첨 금액과 오늘 할 일이 정리돼 있다">
         </figure>
         <div class="body">
-          <p class="meta"><span class="no">04</span><span>응모 장부</span></p>
+          <p class="meta"><span class="no">21</span><span>응모 장부</span></p>
           <h2>응모통장</h2>
           <p class="desc">응모한 이벤트의 마감일과 발표일, 당첨금을 한 장부에 모읍니다. 당첨률과 세금을 뺀 실제 수령액까지 계산해 줍니다.</p>
-          <ul class="facts">
-            <li>당첨률 계산</li>
-            <li>발표일 · 챙길 것 정리</li>
-            <li>파일로 저장 · 불러오기</li>
-          </ul>
+          <ul class="facts"><li>당첨률 계산</li><li>발표일 · 챙길 것 정리</li><li>파일로 저장 · 불러오기</li></ul>
           <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
         </div>
       </article>
 
-      <article class="card" id="badeulgeori">
+      <article class="card" id="badeulgeori" data-group="books" data-k="받을거리 지원금 · 혜택 장부 badeulgeori 30초 진단 겹치는 지원 정리 마감 · 입금일 추적 받을거리 숨은 지원금 찾기 지원사업 혜택 장부 지원금">
         <a class="hit" href="./badeulgeori/" aria-label="받을거리 바로 해보기"></a>
         <figure class="shot">
           <img src="thumbs/badeulgeori.webp" width="960" height="600" loading="lazy" alt="받을거리 오늘 화면 — 받을 수 있는 예상 금액과 신청 가능한 지원사업 수가 보인다">
         </figure>
         <div class="body">
-          <p class="meta"><span class="no">05</span><span>지원금 · 혜택 장부</span></p>
+          <p class="meta"><span class="no">22</span><span>지원금 · 혜택 장부</span></p>
           <h2>받을거리</h2>
           <p class="desc">세 가지 질문으로 내 조건을 잡고, 신청할 수 있는 지원사업과 생활 혜택을 모아 줍니다. 겹치는 지원은 하나만 세고, 마감과 입금일을 챙깁니다.</p>
-          <ul class="facts">
-            <li>30초 진단</li>
-            <li>겹치는 지원 정리</li>
-            <li>마감 · 입금일 추적</li>
-          </ul>
+          <ul class="facts"><li>30초 진단</li><li>겹치는 지원 정리</li><li>마감 · 입금일 추적</li></ul>
+          <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
+        </div>
+      </article>
+
+      <article class="card" id="saju-cheop" data-group="books" data-k="사주첩 사주 · 운세 saju-cheop 만세력 사주 한 장 오늘의 흐름 · 10년 운 궁합 · 백업과 복원 사주첩 사주 만세력 운세 궁합 오늘의 운세 10년 운">
+        <a class="hit" href="./saju-cheop/" aria-label="사주첩 바로 해보기"></a>
+        <figure class="shot">
+          <img src="thumbs/saju-cheop.webp" width="960" height="600" loading="lazy" alt="사주첩 오늘 화면 — 늘 하던 방식을 바꿔 보기 좋아요 한 장과 행운 포인트가 보인다">
+        </figure>
+        <div class="body">
+          <p class="meta"><span class="no">23</span><span>사주 · 운세</span></p>
+          <h2>사주첩</h2>
+          <p class="desc">정확한 만세력으로 세운 사주를 쉬운 말로 한 장에 담습니다. 오늘의 흐름, 내 사주, 10년 운, 궁합까지 모두 오프라인으로 봅니다.</p>
+          <ul class="facts"><li>만세력 사주 한 장</li><li>오늘의 흐름 · 10년 운</li><li>궁합 · 백업과 복원</li></ul>
           <span class="cta">바로 해보기 <i aria-hidden="true">→</i></span>
         </div>
       </article>
     </div>
-
-    <p class="note">앱 안의 일부 버튼(피클에게 부탁하기, 예약 알림 만들기 등)은 피클 앱 안에서만 동작합니다. 이 페이지에서 누르면 안내만 뜹니다.</p>
   </section>
+
+  <p class="empty wrap" id="empty" hidden>찾는 앱이 없어요. 다른 말로 찾아보세요.</p>
+
+  <p class="note wrap">앱 안의 일부 버튼(피클에게 부탁하기, 예약 알림 만들기 등)은 피클 앱 안에서만 동작합니다. 이 페이지에서 누르면 안내만 뜹니다.</p>
 </main>
 
 <footer class="foot">
@@ -178,6 +467,45 @@
     paint();
   });
   media.addEventListener('change', paint);
+
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var q = document.getElementById('q');
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var TOTAL = cards.length;
+  var cur = 'all';
+
+  function apply() {
+    var term = (q.value || '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okGroup = cur === 'all' || c.getAttribute('data-group') === cur;
+      var okTerm = !term || (c.getAttribute('data-k') || '').toLowerCase().indexOf(term) !== -1;
+      var ok = okGroup && okTerm;
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    groups.forEach(function (sec) {
+      var any = Array.prototype.slice.call(sec.querySelectorAll('.card')).some(function (c) { return !c.hidden; });
+      sec.hidden = !any;
+    });
+    empty.hidden = shown !== 0;
+    count.textContent = shown === TOTAL ? '스물세 개 모두 보기' : shown + '개 보기';
+  }
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      cur = b.getAttribute('data-filter');
+      chips.forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  q.addEventListener('input', apply);
 })();
 </script>
 </body>
